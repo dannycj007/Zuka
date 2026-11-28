@@ -8,9 +8,11 @@ export type EnquiryFormState = {
   submitted?: boolean;
 };
 
-// Business contact address, not a secret — same reasoning as the
-// WhatsApp number hardcoded in inquire-form.tsx rather than an env var.
-const NOTIFY_EMAIL = "info@elmntrx.co.tz";
+// Same mailbox as SMTP_USER — notifications@elmntrx.co.tz both sends
+// and receives these, so nothing here needs the main info@ inbox's
+// password. Not a secret itself, same reasoning as the WhatsApp number
+// hardcoded in inquire-form.tsx rather than an env var.
+const NOTIFY_EMAIL = "notifications@elmntrx.co.tz";
 
 /**
  * Public lead-capture form, not account creation — there's still no

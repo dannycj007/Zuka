@@ -156,9 +156,11 @@ invites them through the normal Users → Invite flow above. `enquiries`
 has its own RLS: public `INSERT` (no token/event to validate against,
 so a plain policy does the job — see `0010_enquiries.sql`), admin-only
 `SELECT`. Each submission also triggers a best-effort notification
-email to `info@elmntrx.co.tz` via `lib/email.ts` (see the `SMTP_*`
-vars in `.env.example`) — a failed send is only logged server-side,
-never shown to the person submitting, since the enquiry itself is
+email to `notifications@elmntrx.co.tz` via `lib/email.ts` (see the
+`SMTP_*` vars in `.env.example` — that same mailbox both sends and
+receives, so nothing here ever needs the main `info@` inbox's
+password) — a failed send is only logged server-side, never shown to
+the person submitting, since the enquiry itself is
 already safely stored by that point regardless.
 
 **Bootstrapping your first admin** — nothing in the UI can do this, since
