@@ -319,3 +319,15 @@ A follow-up request changed the notification recipient from `info@` to `notifica
 **`theme-preview-card.tsx` redesign:** the photo placeholder is now arch-topped (`border-top-left-radius`/`border-top-right-radius: 9999px` on a tall box) rather than a plain rectangle, framed with the theme's accent color — a real wedding-invitation convention achievable entirely in CSS, no art required. The couple's name is centered in the display font; an `OrnamentDivider` sits beneath it and again above the entry-pass section; `CornerFrame` brackets mark the card's own outer corners. Verified on both a light theme (Classic) and the darkest one (Midnight) to confirm the accent-colored framing holds up and stays legible either way, not just on the palette it was designed against.
 
 **Left open:** whether to apply the same framing to the small grid-card thumbnails (currently still a flat image-placeholder block) — asked the user rather than assuming, since that's a visible style choice, not a technical one.
+
+---
+
+## 2026-11-28 — 5.20 Dedicated /themes page ("Our Work of Art")
+
+**Request:** themes need their own page, not just a section on the landing page, with a button below the landing page's theme preview linking to it, labeled "Our Work of Art."
+
+**Refactor first:** the 8-theme data array and QR-generation logic lived inline in `components/landing/themes-section.tsx`, which would have meant either duplicating all of it into the new page or importing a Server Component's internals across files. Extracted both into `lib/theme-catalog.ts` (`getThemeCatalog()`, the `GalleryTheme` type) so the landing page's teaser section and the new full page both call the same function instead of keeping two copies of the same 8 palettes in sync by hand.
+
+**`app/themes/page.tsx`:** a full, publicly reachable page (same site chrome as the homepage — `LandingNav`, `Footer`, `WhatsAppFloat` — but not gated behind the signed-in-redirect the homepage has, same posture as `/inquire`) showing all 8 themes via the same `ThemeGallery`/click-to-preview modal already built for the landing page teaser. Ends with Sign up / See pricing CTAs so it doesn't dead-end.
+
+**Landing page change:** `themes-section.tsx` gained an "Our Work of Art" button (`LinkButton`, secondary style) centered below the theme grid, linking to `/themes`. The nav's existing "Themes" link still scrolls to the in-page teaser (`#themes`) rather than jumping straight to the new page — the teaser-then-button pattern (see the full gallery) was judged the better flow than replacing the anchor outright, since it keeps the landing page's single-scroll narrative intact for a first-time visitor.

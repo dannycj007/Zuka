@@ -4,14 +4,9 @@ import { useEffect, useState } from "react";
 import { Reveal } from "@/components/ui/reveal";
 import { ThemePreviewCard } from "./theme-preview-card";
 import { ImageIcon, CloseIcon } from "./icons";
-import type { ThemeConfig } from "@/lib/theme";
+import type { GalleryTheme } from "@/lib/theme-catalog";
 
-export type GalleryTheme = {
-  name: string;
-  description: string;
-  theme: ThemeConfig;
-  qrSvg: string;
-};
+export type { GalleryTheme };
 
 export function ThemeGallery({ themes }: { themes: GalleryTheme[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
