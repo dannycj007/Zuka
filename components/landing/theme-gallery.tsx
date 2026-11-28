@@ -20,7 +20,7 @@ export function ThemeGallery({ themes }: { themes: GalleryTheme[] }) {
             <button
               type="button"
               onClick={() => setOpenIndex(i)}
-              className="w-full overflow-hidden rounded-xl border border-border bg-surface text-left transition-colors hover:border-border-strong"
+              className="w-full overflow-hidden rounded-xl border border-border bg-surface text-left shadow-none transition-all duration-200 hover:-translate-y-1 hover:border-border-strong hover:shadow-xl hover:shadow-black/30"
             >
               <div
                 className="flex h-28 items-center justify-center"

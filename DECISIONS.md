@@ -345,3 +345,16 @@ A follow-up request changed the notification recipient from `info@` to `notifica
 **`components/landing/theme-showcase.tsx`** (new): replaces the compact clickable-card grid on `/themes` specifically (the landing page's teaser section keeps the original `ThemeGallery` unchanged — this richer layout is for the dedicated gallery page only, not duplicated onto the homepage). Each theme gets its own row: name, accent dot, description, a "Preview full invite" button, and a grid of `ThemeArtTile`s — `Math.max(images.length, PLACEHOLDER_IMAGE_SLOTS)` slots, so a theme that eventually gets 6 real images shows all 6 rather than clipping at 4.
 
 **Refactor:** extracted the preview-modal rendering (Escape-to-close, click-outside-to-close, the `ThemePreviewCard` itself) out of `theme-gallery.tsx` into a new shared `theme-preview-modal.tsx`, since both the landing page's `ThemeGallery` and the new `ThemeShowcase` need to open the same full-invite preview from their own, independent `openIndex` state — duplicating that logic a second time wasn't worth it for what's a dozen lines either way.
+
+---
+
+## 2026-11-28 — 5.22 Hover/motion polish on theme cards
+
+**Request:** "can we make animated cards?" — asked which kind before building, since that phrase covers very different amounts of work: a flip-to-reveal 3D interaction, or subtle hover/entrance polish. Chose the latter (recommended) — tasteful, works on touch devices, no risk of looking janky.
+
+**All pure CSS, same zero-dependency posture as every other animation on this site** (`app/globals.css`'s existing `.reveal`/`.animate-blob`/etc. pattern):
+- Theme grid cards (`theme-gallery.tsx`) and real-image art tiles (`theme-art-tile.tsx`) now lift slightly with a soft shadow on hover (`hover:-translate-y-1`/`hover:scale-[1.03]` plus a shadow transition).
+- The preview modal (`theme-preview-modal.tsx`) now fades+scales in (`animate-modal-pop`/`animate-modal-backdrop`, new keyframes) instead of popping in instantly — plays automatically on every open since the modal subtree is freshly mounted each time (`if (!theme) return null` unmounts it entirely when closed), no extra state needed to replay a CSS `animation` the way a `transition` would require.
+- Placeholder art tiles ("Coming soon") get a slow diagonal shimmer sweep (`animate-shimmer`, a moving gradient) so the empty gallery slots read as "content's coming" rather than looking broken or abandoned.
+
+All new keyframes added to the existing `prefers-reduced-motion: reduce` block alongside the rest.

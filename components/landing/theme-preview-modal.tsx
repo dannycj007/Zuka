@@ -31,10 +31,13 @@ export function ThemePreviewModal({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-black/70 p-4"
+      className="animate-modal-backdrop fixed inset-0 z-40 flex items-center justify-center bg-black/70 p-4"
       onClick={onClose}
     >
-      <div className="relative max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="animate-modal-pop relative max-h-[90vh] overflow-y-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
         <button
           type="button"
           onClick={onClose}

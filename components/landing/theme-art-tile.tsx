@@ -17,7 +17,7 @@ export function ThemeArtTile({ src, alt }: { src: string | null; alt: string }) 
       <img
         src={src}
         alt={alt}
-        className="aspect-square w-full rounded-lg border border-border object-cover"
+        className="aspect-square w-full rounded-lg border border-border object-cover transition-transform duration-200 hover:scale-[1.03] hover:shadow-lg"
       />
     );
   }
@@ -25,7 +25,7 @@ export function ThemeArtTile({ src, alt }: { src: string | null; alt: string }) 
   return (
     <div
       aria-hidden
-      className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-border text-muted"
+      className="animate-shimmer flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-border text-muted transition-transform duration-200 hover:-translate-y-0.5"
     >
       <ImageIcon className="h-5 w-5" />
       <span className="text-[10px]">Coming soon</span>
