@@ -305,3 +305,17 @@ A follow-up request changed the notification recipient from `info@` to `notifica
 **Card artwork.** Each card's color-swatch header became a dashed-border image placeholder (new `ImageIcon`, "Your photo here") rather than a flat color block with just the theme name — reads as an actual design slot rather than a color sample, and is honest about there being no real photo yet rather than faking one in.
 
 **Click-to-preview.** `components/landing/theme-gallery.tsx` (client) manages which theme's modal is open; `components/landing/theme-preview-card.tsx` renders a realistic invite-page mockup in that theme's exact colors (same `themeCssVars()`/`ThemeConfig` the real `/i/[token]` page uses) with demo content (Amina & Baraka's Wedding) and a genuinely generated QR code (`generateQrSvg()`, same function the real invite page calls). **Deliberately not** the real `Countdown`/`RsvpButtons` components — this is a marketing preview with no real guest or token behind it, so wiring in components that call Supabase RPCs would either silently fail or, worse, look like it did something. Static "Yes/Maybe/No" chips convey the same information without pretending to be functional. `ThemesSection` became an `async` Server Component to pre-generate all 8 QR codes once per request rather than doing it client-side (the `qrcode` package is server-only in this codebase, same constraint `/i/[token]` already has).
+
+---
+
+## 2026-11-28 — 5.19 Formal-invitation framing (CSS/SVG only, no stock art)
+
+**Request:** make the theme previews visually closer to a competitor's template gallery (floral borders, real couple photos, ornate card framing) to better "attract customers."
+
+**What's actually achievable, said plainly before building anything:** real floral photography/illustration and real couple photos need licensed assets this project doesn't have, and there's no image-generation or stock-photo access in this environment to manufacture them. Rather than fake stock art or silently skip the request, offered the honest ceiling instead: hand-built CSS/SVG "formal invitation" framing — the same zero-dependency approach already used for every icon on this site — layered onto the existing theme preview. Shown to the user before committing (screenshots of both a light theme and a dark one), per their explicit "show me first."
+
+**`components/landing/ornaments.tsx`** (new): `OrnamentDivider` (a thin line with a small rotated-square accent, pure CSS) and `CornerFrame` (four small L-shaped corner brackets, absolutely positioned). Both read `var(--zuka-accent)` so they work across all 8 palettes without per-theme styling.
+
+**`theme-preview-card.tsx` redesign:** the photo placeholder is now arch-topped (`border-top-left-radius`/`border-top-right-radius: 9999px` on a tall box) rather than a plain rectangle, framed with the theme's accent color — a real wedding-invitation convention achievable entirely in CSS, no art required. The couple's name is centered in the display font; an `OrnamentDivider` sits beneath it and again above the entry-pass section; `CornerFrame` brackets mark the card's own outer corners. Verified on both a light theme (Classic) and the darkest one (Midnight) to confirm the accent-colored framing holds up and stays legible either way, not just on the palette it was designed against.
+
+**Left open:** whether to apply the same framing to the small grid-card thumbnails (currently still a flat image-placeholder block) — asked the user rather than assuming, since that's a visible style choice, not a technical one.
