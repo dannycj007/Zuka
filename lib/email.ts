@@ -1,11 +1,13 @@
 import nodemailer from "nodemailer";
 
 /**
- * SMTP via the business's own cPanel-hosted mailbox (info@elmntrx.co.tz)
- * — chosen over a third-party transactional email API (e.g. Resend)
- * since the user already has this mailbox and didn't want another
- * account to manage. See DECISIONS.md, 2026-11-28, for the full
- * reasoning.
+ * SMTP via a cPanel-hosted mailbox — chosen over a third-party
+ * transactional email API (e.g. Resend) since the business already has
+ * mailboxes on this host and didn't want another account to manage. The
+ * sending mailbox (SMTP_USER) is deliberately a dedicated one (e.g.
+ * notifications@elmntrx.co.tz), not info@elmntrx.co.tz itself, so this
+ * never needs the password to the real inbox — see DECISIONS.md,
+ * 2026-11-28, for the full reasoning.
  *
  * Best-effort only: a failed send here should never block the action
  * that triggered it (e.g. an enquiry submission) — the caller already
