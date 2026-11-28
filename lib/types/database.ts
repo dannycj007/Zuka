@@ -360,6 +360,28 @@ export type Database = {
         Update: never;
         Relationships: [];
       };
+      enquiries: {
+        Row: {
+          id: string;
+          full_name: string;
+          phone: string;
+          email: string | null;
+          event_type: string | null;
+          message: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          full_name: string;
+          phone: string;
+          email?: string | null;
+          event_type?: string | null;
+          message: string;
+          created_at?: string;
+        };
+        Update: never;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {

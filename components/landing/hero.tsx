@@ -44,10 +44,11 @@ export function Hero() {
             className="animate-in mt-8 flex flex-wrap items-center gap-3"
             style={{ animationDelay: "240ms" }}
           >
-            <LinkButton href="/login">
-              Sign in to your account
+            <LinkButton href="/inquire">Sign up</LinkButton>
+            <LinkButton href="/login" variant="secondary">
+              Sign in
             </LinkButton>
-            <LinkButton href="#how-it-works" variant="secondary">
+            <LinkButton href="#how-it-works" variant="ghost">
               See how it works
             </LinkButton>
           </div>
@@ -55,7 +56,8 @@ export function Hero() {
             className="animate-in mt-4 text-sm text-muted"
             style={{ animationDelay: "280ms" }}
           >
-            New to ZukaEvents? Accounts are set up by your event admin.
+            New here? Sign up and tell us what you&apos;re planning — or
+            message us on WhatsApp directly.
           </p>
 
           <ul

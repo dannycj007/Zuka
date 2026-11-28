@@ -145,6 +145,18 @@ ways, both on the same form:
   (`auth.admin.updateUserById`), e.g. if someone forgets theirs — there's
   no self-service "forgot password" flow.
 
+**Getting a prospective customer in the door**: the public landing page's
+"Sign up" button doesn't create an account — it goes to `/inquire`, a
+lead-capture form (name, phone, optional email/event type, a message)
+that inserts into the `enquiries` table, plus a "message us on WhatsApp
+instead" link for people who'd rather just text
+(`https://wa.me/255709282900`). Submissions show up read-only in
+`/admin/enquiries`; the admin follows up and, if they want to proceed,
+invites them through the normal Users → Invite flow above. `enquiries`
+has its own RLS: public `INSERT` (no token/event to validate against,
+so a plain policy does the job — see `0010_enquiries.sql`), admin-only
+`SELECT`.
+
 **Bootstrapping your first admin** — nothing in the UI can do this, since
 inviting a user itself requires an existing admin session:
 

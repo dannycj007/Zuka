@@ -27,9 +27,14 @@ export function LandingNav() {
             </a>
           ))}
         </nav>
-        <LinkButton href="/login" size="sm">
-          Sign in
-        </LinkButton>
+        <div className="flex items-center gap-2">
+          <LinkButton href="/login" variant="secondary" size="sm">
+            Sign in
+          </LinkButton>
+          <LinkButton href="/inquire" size="sm">
+            Sign up
+          </LinkButton>
+        </div>
       </div>
     </header>
   );

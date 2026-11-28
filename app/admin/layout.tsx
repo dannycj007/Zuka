@@ -31,6 +31,9 @@ export default async function AdminLayout({
             <Link href="/admin/users" className="text-muted-strong hover:text-foreground">
               Users
             </Link>
+            <Link href="/admin/enquiries" className="text-muted-strong hover:text-foreground">
+              Enquiries
+            </Link>
             <form action={logout}>
               <button
                 type="submit"

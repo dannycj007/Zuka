@@ -25,9 +25,9 @@ export function FinalCta() {
               for events across Tanzania.
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <LinkButton href="/login">Sign in to your account</LinkButton>
-              <LinkButton href="#how-it-works" variant="secondary">
-                See how it works
+              <LinkButton href="/inquire">Sign up</LinkButton>
+              <LinkButton href="/login" variant="secondary">
+                Sign in
               </LinkButton>
             </div>
           </div>

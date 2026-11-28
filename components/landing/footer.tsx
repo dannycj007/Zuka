@@ -7,6 +7,7 @@ const LINKS = [
   { href: "#how-it-works", label: "How it works" },
   { href: "#tanzania", label: "Built for Tanzania" },
   { href: "#pricing", label: "Pricing" },
+  { href: "/inquire", label: "Sign up" },
   { href: "/login", label: "Sign in" },
 ];
 
