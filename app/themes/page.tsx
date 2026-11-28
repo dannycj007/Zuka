@@ -1,5 +1,5 @@
 import { LandingNav } from "@/components/landing/nav";
-import { ThemeGallery } from "@/components/landing/theme-gallery";
+import { ThemeShowcase } from "@/components/landing/theme-showcase";
 import { Footer } from "@/components/landing/footer";
 import { WhatsAppFloat } from "@/components/landing/whatsapp-float";
 import { LinkButton } from "@/components/ui/button";
@@ -25,11 +25,12 @@ export default async function ThemesPage() {
           Every template, in full
         </h1>
         <p className="mx-auto mt-3 max-w-xl text-base text-muted">
-          Tap any card for a closer look at how it feels as a real invite.
-          Pricing is the same across every template.
+          Hand-drawn pieces and illustrations for every template, with a
+          full invite preview for each. Pricing is the same across every
+          template.
         </p>
 
-        <ThemeGallery themes={galleryThemes} />
+        <ThemeShowcase themes={galleryThemes} />
 
         <div className="mt-12 flex flex-wrap items-center justify-center gap-3">
           <LinkButton href="/inquire">Sign up</LinkButton>

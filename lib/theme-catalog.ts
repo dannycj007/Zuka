@@ -6,7 +6,19 @@ export type GalleryTheme = {
   description: string;
   theme: ThemeConfig;
   qrSvg: string;
+  images: string[];
 };
+
+/**
+ * How many placeholder artwork tiles the showcase shows for a theme
+ * with no real images yet. To add real artwork for a theme later: drop
+ * the files in public/themes/<theme-slug>/ and list their paths (e.g.
+ * "/themes/classic/1.jpg") in that theme's `images` array below —
+ * nothing else needs to change, components/landing/theme-art-tile.tsx
+ * renders whatever's there and falls back to a placeholder slot for
+ * whatever's missing.
+ */
+export const PLACEHOLDER_IMAGE_SLOTS = 4;
 
 /**
  * Mirrors the 8 fixed themes seeded by
@@ -24,7 +36,7 @@ export type GalleryTheme = {
  * teaser) and app/themes/page.tsx (the full gallery) so the data lives
  * in exactly one place.
  */
-const THEMES: { name: string; description: string; theme: ThemeConfig }[] = [
+const THEMES: { name: string; description: string; theme: ThemeConfig; images?: string[] }[] = [
   {
     name: "Classic",
     description: "Warm cream and gold, timeless for any occasion.",
@@ -153,6 +165,7 @@ export async function getThemeCatalog(): Promise<GalleryTheme[]> {
       name: item.name,
       description: item.description,
       theme: item.theme,
+      images: item.images ?? [],
       qrSvg: await generateQrSvg(`https://zuka-kappa.vercel.app/themes/${item.name.toLowerCase()}`),
     })),
   );

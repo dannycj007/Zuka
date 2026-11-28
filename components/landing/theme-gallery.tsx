@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Reveal } from "@/components/ui/reveal";
-import { ThemePreviewCard } from "./theme-preview-card";
-import { ImageIcon, CloseIcon } from "./icons";
+import { ThemePreviewModal } from "./theme-preview-modal";
+import { ImageIcon } from "./icons";
 import type { GalleryTheme } from "@/lib/theme-catalog";
 
 export type { GalleryTheme };
@@ -11,15 +11,6 @@ export type { GalleryTheme };
 export function ThemeGallery({ themes }: { themes: GalleryTheme[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const active = openIndex !== null ? themes[openIndex] : null;
-
-  useEffect(() => {
-    if (active === null) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpenIndex(null);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [active]);
 
   return (
     <>
@@ -64,24 +55,7 @@ export function ThemeGallery({ themes }: { themes: GalleryTheme[] }) {
         ))}
       </div>
 
-      {active && (
-        <div
-          className="fixed inset-0 z-40 flex items-center justify-center bg-black/70 p-4"
-          onClick={() => setOpenIndex(null)}
-        >
-          <div className="relative max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              onClick={() => setOpenIndex(null)}
-              aria-label="Close preview"
-              className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-white transition-colors hover:bg-black/60"
-            >
-              <CloseIcon className="h-4 w-4" />
-            </button>
-            <ThemePreviewCard themeName={active.name} theme={active.theme} qrSvg={active.qrSvg} />
-          </div>
-        </div>
-      )}
+      <ThemePreviewModal theme={active} onClose={() => setOpenIndex(null)} />
     </>
   );
 }

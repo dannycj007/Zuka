@@ -331,3 +331,17 @@ A follow-up request changed the notification recipient from `info@` to `notifica
 **`app/themes/page.tsx`:** a full, publicly reachable page (same site chrome as the homepage — `LandingNav`, `Footer`, `WhatsAppFloat` — but not gated behind the signed-in-redirect the homepage has, same posture as `/inquire`) showing all 8 themes via the same `ThemeGallery`/click-to-preview modal already built for the landing page teaser. Ends with Sign up / See pricing CTAs so it doesn't dead-end.
 
 **Landing page change:** `themes-section.tsx` gained an "Our Work of Art" button (`LinkButton`, secondary style) centered below the theme grid, linking to `/themes`. The nav's existing "Themes" link still scrolls to the in-page teaser (`#themes`) rather than jumping straight to the new page — the teaser-then-button pattern (see the full gallery) was judged the better flow than replacing the anchor outright, since it keeps the landing page's single-scroll narrative intact for a first-time visitor.
+
+---
+
+## 2026-11-28 — 5.21 Per-theme artwork gallery structure
+
+**Request:** the user said they'll be adding hand-drawn visuals and real illustrations to showcase on `/themes`, and asked to have the gallery structure built now so dropping in real assets later is just a data change, not a rebuild.
+
+**`lib/theme-catalog.ts`** gained an `images: string[]` field per theme (empty for all 8 right now) and a `PLACEHOLDER_IMAGE_SLOTS` constant (4). A code comment spells out the whole future workflow: drop files into `public/themes/<theme-slug>/` and list their paths in that theme's `images` array — nothing else needs to change, since the rendering side already handles both states.
+
+**`components/landing/theme-art-tile.tsx`** (new): renders a real `<img>` when given a path, or a dashed "Coming soon" placeholder (matching the rest of the site's honesty-about-missing-artwork posture, same as the single photo-slot in `theme-preview-card.tsx`) when not. Plain `<img>`, not `next/image` — these are arbitrary future local paths the user will add, not worth wiring through `next/image`'s remote-pattern config for something this simple.
+
+**`components/landing/theme-showcase.tsx`** (new): replaces the compact clickable-card grid on `/themes` specifically (the landing page's teaser section keeps the original `ThemeGallery` unchanged — this richer layout is for the dedicated gallery page only, not duplicated onto the homepage). Each theme gets its own row: name, accent dot, description, a "Preview full invite" button, and a grid of `ThemeArtTile`s — `Math.max(images.length, PLACEHOLDER_IMAGE_SLOTS)` slots, so a theme that eventually gets 6 real images shows all 6 rather than clipping at 4.
+
+**Refactor:** extracted the preview-modal rendering (Escape-to-close, click-outside-to-close, the `ThemePreviewCard` itself) out of `theme-gallery.tsx` into a new shared `theme-preview-modal.tsx`, since both the landing page's `ThemeGallery` and the new `ThemeShowcase` need to open the same full-invite preview from their own, independent `openIndex` state — duplicating that logic a second time wasn't worth it for what's a dozen lines either way.
