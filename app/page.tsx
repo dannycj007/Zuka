@@ -11,6 +11,7 @@ import { TanzaniaSection } from "@/components/landing/tanzania-section";
 import { PricingSection } from "@/components/landing/pricing-section";
 import { FinalCta } from "@/components/landing/final-cta";
 import { Footer } from "@/components/landing/footer";
+import { WhatsAppFloat } from "@/components/landing/whatsapp-float";
 
 export default async function Home() {
   const supabase = await createClient();
@@ -32,6 +33,7 @@ export default async function Home() {
       <PricingSection />
       <FinalCta />
       <Footer />
+      <WhatsAppFloat />
     </main>
   );
 }
