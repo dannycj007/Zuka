@@ -9,6 +9,12 @@ const initialState: GuestFormState = {};
 
 const SALUTATION_OPTIONS = ["Mr", "Mrs", "Miss", "Ms", "Dkt", "Prof", "Rev", "Mzee", "Bibi"];
 const CATEGORY_OPTIONS = ["Family", "Friend", "VIP", "Colleague", "Bridal party", "Vendor", "Media"];
+const RSVP_OPTIONS: { value: Database["public"]["Tables"]["guests"]["Row"]["rsvp_status"]; label: string }[] = [
+  { value: "pending", label: "Pending" },
+  { value: "yes", label: "Yes" },
+  { value: "maybe", label: "Maybe" },
+  { value: "no", label: "No" },
+];
 
 const OTHER = "__other__";
 
@@ -148,6 +154,30 @@ export function GuestForm({
           className="field-input"
         />
       </div>
+
+      {guest && (
+        <div>
+          <label htmlFor="rsvp_status" className="field-label">
+            RSVP status
+          </label>
+          <select
+            id="rsvp_status"
+            name="rsvp_status"
+            defaultValue={guest.rsvp_status}
+            className="field-select"
+          >
+            {RSVP_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <p className="field-hint">
+            Use this if the guest replied by phone call or a text message
+            instead of tapping their invite link.
+          </p>
+        </div>
+      )}
 
       <div className="grid grid-cols-3 gap-4">
         <PresetOrCustomField

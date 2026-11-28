@@ -6,10 +6,13 @@ import { createClient } from "@/lib/supabase/server";
 import { normalizeTanzanianPhone } from "@/lib/phone";
 import { generateInviteToken } from "@/lib/invite-token";
 import type { ImportedGuest } from "@/lib/csv-import";
+import type { RsvpStatus } from "@/lib/types/database";
 
 export type GuestFormState = {
   error?: string;
 };
+
+const RSVP_STATUSES: RsvpStatus[] = ["pending", "yes", "maybe", "no"];
 
 function readGuestFields(formData: FormData) {
   const seatsRaw = String(formData.get("seats_allotted") ?? "").trim();
@@ -86,6 +89,11 @@ export async function updateGuest(
   const phone = normalizeTanzanianPhone(fields.phoneRaw);
   if (!phone.ok) return { error: phone.error };
 
+  const rsvpRaw = String(formData.get("rsvp_status") ?? "");
+  const rsvpStatus = RSVP_STATUSES.includes(rsvpRaw as RsvpStatus)
+    ? (rsvpRaw as RsvpStatus)
+    : null;
+
   const supabase = await createClient();
 
   const { data: duplicate } = await supabase
@@ -112,6 +120,10 @@ export async function updateGuest(
       seats_allotted: fields.seats,
       notes: fields.notes,
       dietary: fields.dietary,
+      // Manual override for a guest who replied by phone/text instead of
+      // tapping their invite link — same rsvp_at bump submit_rsvp() does,
+      // so "last changed" stays meaningful regardless of which path set it.
+      ...(rsvpStatus ? { rsvp_status: rsvpStatus, rsvp_at: new Date().toISOString() } : {}),
     })
     .eq("id", guestId);
 
