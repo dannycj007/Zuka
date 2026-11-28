@@ -1,11 +1,16 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { sendNotificationEmail } from "@/lib/email";
 
 export type EnquiryFormState = {
   error?: string;
   submitted?: boolean;
 };
+
+// Business contact address, not a secret — same reasoning as the
+// WhatsApp number hardcoded in inquire-form.tsx rather than an env var.
+const NOTIFY_EMAIL = "info@elmntrx.co.tz";
 
 /**
  * Public lead-capture form, not account creation — there's still no
@@ -39,6 +44,27 @@ export async function submitEnquiry(
 
   if (error) {
     return { error: "Something went wrong — please try again." };
+  }
+
+  // Best-effort: the enquiry is already safely stored above, so a
+  // failed notification email shouldn't make this look like it failed
+  // to the person who just submitted it — only log it server-side.
+  const emailResult = await sendNotificationEmail({
+    to: NOTIFY_EMAIL,
+    subject: `New enquiry from ${fullName}`,
+    text: [
+      `Name: ${fullName}`,
+      `Phone: ${phone}`,
+      email ? `Email: ${email}` : null,
+      eventType ? `Event type: ${eventType}` : null,
+      "",
+      message,
+    ]
+      .filter((line) => line !== null)
+      .join("\n"),
+  });
+  if (!emailResult.ok) {
+    console.error("Enquiry notification email failed:", emailResult.error);
   }
 
   return { submitted: true };
