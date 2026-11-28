@@ -27,7 +27,7 @@ const RATES = [
     price: `${CARD_PRICE_TSH} Tsh`,
     unit: "per card",
     example: `${EXAMPLE_GUESTS} guests × ${tsh(CARD_PRICE_TSH)} = ${tsh(EXAMPLE_GUESTS * CARD_PRICE_TSH)}`,
-    note: "Every template is the same price — pick whichever fits your event.",
+    note: "Every template is the same price, so pick whichever fits your event.",
   },
   {
     icon: SendIcon,
@@ -35,7 +35,7 @@ const RATES = [
     price: `${SMS_PRICE_TSH} Tsh`,
     unit: "per message",
     example: `${EXAMPLE_GUESTS} guests × ${tsh(SMS_PRICE_TSH)} = ${tsh(EXAMPLE_GUESTS * SMS_PRICE_TSH)}`,
-    note: "Charged per send — invites, reminders, and thank-yous each count.",
+    note: "Charged per send: invites, reminders, and thank-yous each count.",
   },
   {
     icon: ChatIcon,
@@ -43,7 +43,7 @@ const RATES = [
     price: `${WHATSAPP_PRICE_TSH} Tsh`,
     unit: "per message",
     example: `${EXAMPLE_GUESTS} guests × ${tsh(WHATSAPP_PRICE_TSH)} = ${tsh(EXAMPLE_GUESTS * WHATSAPP_PRICE_TSH)}`,
-    note: "Charged per send, same as SMS — pick whichever reaches your guests.",
+    note: "Charged per send, same as SMS, so pick whichever reaches your guests.",
   },
 ];
 
@@ -61,7 +61,7 @@ export function PricingSection() {
           Pay only for what you send
         </h2>
         <p className="mt-3 text-base text-muted">
-          No subscription. You pay per card and per message — only for the
+          No subscription. You pay per card and per message, only for the
           guests you actually invite.
         </p>
       </Reveal>
@@ -92,8 +92,8 @@ export function PricingSection() {
       <Reveal delay={240} className="mt-8">
         <Card className="p-6 text-center sm:p-8">
           <p className="text-sm text-muted">
-            Example: an invite plus two reminders — {ROUNDS} WhatsApp sends to{" "}
-            {EXAMPLE_GUESTS} guests —
+            Example: an invite plus two reminders, {ROUNDS} WhatsApp sends to{" "}
+            {EXAMPLE_GUESTS} guests:
           </p>
           <p className="mt-1 font-display text-lg font-semibold text-foreground">
             {ROUNDS} × {EXAMPLE_GUESTS} × {tsh(WHATSAPP_PRICE_TSH)} = {tsh(ROUND_TOTAL)} total

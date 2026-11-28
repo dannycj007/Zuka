@@ -21,7 +21,7 @@ export default function InquirePage() {
             Tell us about your event
           </h1>
           <p className="mt-1 text-sm text-muted">
-            No account needed yet — send us a few details and we&apos;ll set
+            No account needed yet. Send us a few details and we&apos;ll set
             things up with you.
           </p>
 

@@ -6,7 +6,7 @@ const POINTS = [
     icon: ChatIcon,
     title: "WhatsApp-first",
     description:
-      "Your guests live on WhatsApp — so do your invites, reminders, and RSVPs. SMS backs it up for anyone without it.",
+      "Your guests live on WhatsApp, so do your invites, reminders, and RSVPs. SMS backs it up for anyone without it.",
   },
   {
     icon: GlobeIcon,
@@ -17,7 +17,7 @@ const POINTS = [
     icon: PhoneIcon,
     title: "Built for Tanzanian numbers",
     description:
-      "Phone numbers are validated against real Tanzanian network formats — no bounced sends from a typo.",
+      "Phone numbers are validated against real Tanzanian network formats, so there are no bounced sends from a typo.",
   },
 ];
 

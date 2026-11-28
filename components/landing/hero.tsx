@@ -37,7 +37,7 @@ export function Hero() {
           >
             Create beautiful digital invitations, send them straight to
             WhatsApp and SMS, and check guests in with a quick QR scan.
-            ZukaEvents runs your invites, RSVPs, and the door — so you can
+            ZukaEvents runs your invites, RSVPs, and the door, so you can
             enjoy the celebration.
           </p>
           <div
@@ -56,8 +56,8 @@ export function Hero() {
             className="animate-in mt-4 text-sm text-muted"
             style={{ animationDelay: "280ms" }}
           >
-            New here? Sign up and tell us what you&apos;re planning — or
-            message us on WhatsApp directly.
+            New here? Sign up and tell us what you&apos;re planning, or reach
+            us directly on WhatsApp or by email.
           </p>
 
           <ul
@@ -83,7 +83,7 @@ export function Hero() {
                 Your invite preview
               </p>
               <p className="mt-2 text-sm opacity-70">
-                Theme, countdown, and QR entry pass — one page per guest
+                Theme, countdown, and QR entry pass: one page per guest
               </p>
             </div>
           </div>

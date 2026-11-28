@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 const initialState: EnquiryFormState = {};
 
 const WHATSAPP_LINK = "https://wa.me/255709282900";
+const CONTACT_EMAIL = "notifications@elmntrx.co.tz";
 
 export function InquireForm() {
   const [state, formAction, pending] = useActionState(submitEnquiry, initialState);
@@ -14,21 +15,23 @@ export function InquireForm() {
   if (state.submitted) {
     return (
       <div className="text-center">
-        <p className="font-display text-lg font-semibold">Thanks — got it!</p>
+        <p className="font-display text-lg font-semibold">Thanks, got it!</p>
         <p className="mt-2 text-sm text-muted">
-          We&apos;ll be in touch soon about your event. In a hurry? Message
-          us directly on WhatsApp instead.
+          We&apos;ll be in touch soon about your event. In a hurry? Reach us
+          directly on WhatsApp or by email.
         </p>
-        <a
-          href={WHATSAPP_LINK}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-6 inline-block"
-        >
-          <Button type="button" variant="secondary">
-            Message us on WhatsApp
-          </Button>
-        </a>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer">
+            <Button type="button" variant="secondary">
+              Message us on WhatsApp
+            </Button>
+          </a>
+          <a href={`mailto:${CONTACT_EMAIL}`}>
+            <Button type="button" variant="secondary">
+              Email us
+            </Button>
+          </a>
+        </div>
       </div>
     );
   }
@@ -111,6 +114,12 @@ export function InquireForm() {
       <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" className="mt-6 block">
         <Button type="button" variant="secondary" className="w-full">
           Message us on WhatsApp instead
+        </Button>
+      </a>
+
+      <a href={`mailto:${CONTACT_EMAIL}`} className="mt-3 block">
+        <Button type="button" variant="secondary" className="w-full">
+          Or email us at {CONTACT_EMAIL}
         </Button>
       </a>
     </div>

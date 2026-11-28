@@ -18,7 +18,7 @@ const ITEMS = [
     icon: QrIcon,
     eyebrow: "Scan",
     title: "Easy QR check-in",
-    description: "Every guest gets a unique code at the door — no fakes, no confusion.",
+    description: "Every guest gets a unique code at the door, so no fakes and no confusion.",
   },
   {
     icon: UsersIcon,

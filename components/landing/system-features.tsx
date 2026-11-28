@@ -14,13 +14,13 @@ const FEATURES = [
     icon: MailIcon,
     title: "Digital invitations",
     description:
-      "Themed invite pages with a taste of your event. Sent via WhatsApp or SMS — no printing costs.",
+      "Themed invite pages with a taste of your event. Sent via WhatsApp or SMS, no printing costs.",
   },
   {
     icon: QrIcon,
     title: "QR code for entry",
     description:
-      "Each guest gets their own unique code. Scanned at the door — no fakes, no gate-crashers.",
+      "Each guest gets their own unique code. Scanned at the door, no fakes, no gate-crashers.",
   },
   {
     icon: UsersIcon,

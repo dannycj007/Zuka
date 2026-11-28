@@ -16,7 +16,7 @@ import { Reveal } from "@/components/ui/reveal";
 const THEMES = [
   {
     name: "Classic",
-    description: "Warm cream and gold — timeless, for any occasion.",
+    description: "Warm cream and gold, timeless for any occasion.",
     background: "#FBF8F3",
     accent: "#A67C1F",
     foreground: "#2B2420",
@@ -30,7 +30,7 @@ const THEMES = [
   },
   {
     name: "Royal",
-    description: "Deep navy and gold — formal and elegant.",
+    description: "Deep navy and gold, formal and elegant.",
     background: "#0E1F3C",
     accent: "#D4AF37",
     foreground: "#F3EEDD",
@@ -44,7 +44,7 @@ const THEMES = [
   },
   {
     name: "Waves",
-    description: "Cool teal shades — calm and coastal.",
+    description: "Cool teal shades, calm and coastal.",
     background: "#E9F6F6",
     accent: "#12897F",
     foreground: "#0C3636",
@@ -63,7 +63,7 @@ export function ThemesSection() {
             A card template for every celebration
           </h2>
           <p className="mt-3 text-base text-muted">
-            Pick the one that fits your event — see pricing below.
+            Pick the one that fits your event. See pricing below.
           </p>
         </Reveal>
 

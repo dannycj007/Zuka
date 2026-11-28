@@ -10,7 +10,7 @@ const STEPS = [
     number: "02",
     title: "Send to guests",
     description:
-      "Invites go out over WhatsApp and SMS — every guest gets their own unique QR code.",
+      "Invites go out over WhatsApp and SMS, and every guest gets their own unique QR code.",
   },
   {
     number: "03",
@@ -33,7 +33,7 @@ export function HowItWorks() {
             How it works
           </p>
           <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            From guest list to the front door — in four steps
+            From guest list to the front door, in four steps
           </h2>
         </Reveal>
 

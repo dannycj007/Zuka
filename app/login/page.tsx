@@ -68,7 +68,7 @@ export default function LoginPage() {
         </Card>
 
         <p className="mt-6 text-center text-sm text-muted">
-          Accounts are set up by invite only — contact your event admin if
+          Accounts are set up by invite only. Contact your event admin if
           you need access.
         </p>
       </div>
