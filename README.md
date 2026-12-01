@@ -150,7 +150,7 @@ ways, both on the same form:
 lead-capture form (name, phone, optional email/event type, a message)
 that inserts into the `enquiries` table, plus a "message us on WhatsApp
 instead" link for people who'd rather just text
-(`https://wa.me/255709282900`). Submissions show up read-only in
+(`https://wa.me/255766148900`). Submissions show up read-only in
 `/admin/enquiries`; the admin follows up and, if they want to proceed,
 invites them through the normal Users → Invite flow above. `enquiries`
 has its own RLS: public `INSERT` (no token/event to validate against,

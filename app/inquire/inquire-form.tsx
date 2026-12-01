@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 
 const initialState: EnquiryFormState = {};
 
-const WHATSAPP_LINK = "https://wa.me/255709282900";
+const WHATSAPP_LINK = "https://wa.me/255766148900";
 const CONTACT_EMAIL = "notifications@elmntrx.co.tz";
 
 export function InquireForm() {

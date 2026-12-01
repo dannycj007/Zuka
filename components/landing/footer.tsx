@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui/logo";
 
-const WHATSAPP_LINK = "https://wa.me/255709282900";
+const WHATSAPP_LINK = "https://wa.me/255766148900";
 const CONTACT_EMAIL = "notifications@elmntrx.co.tz";
 
 const LINKS = [

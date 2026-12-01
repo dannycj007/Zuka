@@ -358,3 +358,15 @@ A follow-up request changed the notification recipient from `info@` to `notifica
 - Placeholder art tiles ("Coming soon") get a slow diagonal shimmer sweep (`animate-shimmer`, a moving gradient) so the empty gallery slots read as "content's coming" rather than looking broken or abandoned.
 
 All new keyframes added to the existing `prefers-reduced-motion: reduce` block alongside the rest.
+
+---
+
+## 2026-12-01 — 5.23 Split the WhatsApp number into two roles
+
+While setting up WhatsApp Cloud API production sending (Meta Business Manager), the user registered **+255 709 282 900** (the number previously used everywhere on the public site) directly with Meta's Cloud API. A number registered with the Cloud API can no longer be used for ordinary two-way chat from a phone's WhatsApp app, so it's no longer suitable as the site's human-facing contact number.
+
+**Decision:** the two roles are now split across two numbers:
+- **+255 709 282 900** — Cloud API only, used exclusively by `lib/delivery/whatsapp.ts` to send automated invite messages. Not displayed anywhere on the site.
+- **+255 766 148 900** — the site's public human-facing number, replacing the old one on the floating WhatsApp button (`whatsapp-float.tsx`), footer (`footer.tsx`), and the `/inquire` page's "message us on WhatsApp instead" link (`inquire-form.tsx`), plus README's reference. Someone can keep replying to this one from a normal phone with WhatsApp installed, same as before, just on a different number.
+
+No code structure changed, both numbers were already hardcoded `WHATSAPP_LINK` constants (non-secret, publicly displayed, per the existing convention), so this was a value swap across the 3 components + README.

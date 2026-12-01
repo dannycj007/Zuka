@@ -2,7 +2,7 @@
 // instead" button (decision 5.15) — kept as one literal here too rather
 // than threading a prop through, since this component only ever renders
 // on the landing page.
-const WHATSAPP_LINK = "https://wa.me/255709282900";
+const WHATSAPP_LINK = "https://wa.me/255766148900";
 
 export function WhatsAppFloat() {
   return (
