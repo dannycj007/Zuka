@@ -9,6 +9,11 @@ import {
   validateEventFields,
   resolveLocationField,
 } from "@/lib/event-form-fields";
+import {
+  EVENT_CARDS_BUCKET,
+  cardImagePath,
+  validateCardImageFile,
+} from "@/lib/event-card-image";
 import type { Database, EventStatus } from "@/lib/types/database";
 
 export type EventFormState = {
@@ -64,6 +69,30 @@ export async function updateEvent(
   if (location.provided) {
     updateData.venue_lat = location.lat;
     updateData.venue_lng = location.lng;
+  }
+
+  // Card image: an actual file upload replaces it, the checkbox clears
+  // it, and doing neither leaves whatever's already on the event alone
+  // (same "don't touch unless the form actually says so" pattern as
+  // venue_lat/lng above).
+  const cardImageFile = formData.get("card_image");
+  const removeCardImage = formData.get("remove_card_image") === "on";
+  const path = cardImagePath(eventId);
+
+  if (cardImageFile instanceof File && cardImageFile.size > 0) {
+    const fileError = validateCardImageFile(cardImageFile);
+    if (fileError) return { error: fileError };
+
+    const { error: uploadError } = await supabase.storage
+      .from(EVENT_CARDS_BUCKET)
+      .upload(path, cardImageFile, { upsert: true, contentType: cardImageFile.type });
+    if (uploadError) {
+      return { error: `Couldn't upload that image: ${uploadError.message}` };
+    }
+    updateData.card_image_path = path;
+  } else if (removeCardImage) {
+    await supabase.storage.from(EVENT_CARDS_BUCKET).remove([path]);
+    updateData.card_image_path = null;
   }
 
   const { error } = await supabase.from("events").update(updateData).eq("id", eventId);

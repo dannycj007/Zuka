@@ -55,12 +55,30 @@ export default async function InvitePage({
       <div className="mx-auto flex max-w-md flex-col gap-6 px-5 py-10">
         <NavArrows buttonClassName="text-[var(--zuka-fg)] opacity-60 hover:opacity-100" />
 
-        <header>
-          <p className="text-sm opacity-70">{dict.greeting(invite.fullName)}</p>
-          <h1 className="mt-1 text-2xl font-semibold leading-snug">
-            {dict.invitedTo(invite.eventName)}
-          </h1>
-        </header>
+        {invite.cardImageUrl ? (
+          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl shadow-sm">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={invite.cardImageUrl}
+              alt={dict.invitedTo(invite.eventName)}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+              <p className="text-sm opacity-90">{dict.greeting(invite.fullName)}</p>
+              <h1 className="mt-1 text-2xl font-semibold leading-snug">
+                {dict.invitedTo(invite.eventName)}
+              </h1>
+            </div>
+          </div>
+        ) : (
+          <header>
+            <p className="text-sm opacity-70">{dict.greeting(invite.fullName)}</p>
+            <h1 className="mt-1 text-2xl font-semibold leading-snug">
+              {dict.invitedTo(invite.eventName)}
+            </h1>
+          </header>
+        )}
 
         <Countdown startsAt={invite.startsAt} dict={clientDict} />
 

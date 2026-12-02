@@ -111,6 +111,38 @@ supabase gen types typescript --db-url "$SUPABASE_DB_URL" > lib/types/database.t
 
 and replace this hand-written version — don't hand-maintain both.
 
+## Custom invitation card image
+
+Added 2026-12-02: a customer (or admin) can upload their own image per
+event to use as the guest invite card, instead of relying solely on the
+fixed theme catalog (decision 5.6). This lives alongside the theme
+system, not instead of it — theme colors still style the rest of the
+invite page (event details, RSVP, entry pass sections); only the header
+"card" area swaps to the uploaded image when one is set.
+
+- **Upload**: the "Invitation card image" field on an event's edit form
+  (`app/dashboard/events/[eventId]/edit/edit-event-form.tsx`, shared by
+  `/dashboard` and `/admin`). JPEG/PNG/WebP, 5MB max
+  (`lib/event-card-image.ts`), uploaded via `updateEvent` in
+  `app/dashboard/events/actions.ts` directly through the signed-in
+  user's own RLS-scoped client, not the service-role client.
+- **Storage**: a **private** Supabase Storage bucket, `event-cards`
+  (`supabase/migrations/0012_event_card_image.sql`). One object per
+  event at `<event_id>/card` (no extension — a new upload always
+  overwrites it, so switching file types never leaves a stale orphan
+  behind). RLS on `storage.objects` reuses `auth_owns_event()` from
+  `0007_roles_and_access.sql`, so only the event's assigned customer or
+  an admin can read, write, or delete it.
+- **Display to guests**: `get_invite()` now also returns
+  `card_image_path`. Since the bucket is private and a guest on
+  `/i/[token]` has no Supabase session at all, `app/i/[token]/data.ts`
+  signs a short-lived URL (1 hour) using the **service-role** client
+  for that one path `get_invite()` already resolved for this guest's
+  own event, after its own token check — a guest never supplies or
+  controls the path, so this can't be used to read another event's
+  image. The signed URL is generated fresh on every page load, not
+  cached beyond that one request.
+
 ## Access control & roles
 
 No self-service signup (decision 5.8, 2026-10-10 — see `DECISIONS.md`).
@@ -305,9 +337,15 @@ Decision 5.2 deferred WhatsApp to "a later, isolated addition" — this is
 that addition, added 2026-09-29. Same shape as HudumaSMS: `WhatsAppProvider`
 (`lib/delivery/whatsapp.ts`) implements the same `DeliveryProvider`
 interface and is called directly and synchronously from the same
-`delivery-actions.ts`, no queue. The guest list and delivery status pages
-now show separate SMS and WhatsApp buttons per guest — see the trade-off
-note below on why they're not labeled Send/Resend per channel.
+`delivery-actions.ts`, no queue. The guest list shows separate "SMS" and
+"WhatsApp" buttons per guest, plus a "Both" button (`sendInviteBoth` in
+`delivery-actions.ts`, added 2026-12-02) that sends both channels for that
+guest in one click, logged as two independent `delivery_events` rows —
+one channel failing never blocks the other from being attempted. The
+delivery status page's per-guest buttons (see the trade-off note below on
+why they're not labeled Send/Resend per channel) don't have a "Both"
+option, since by the time a guest shows up there, a channel has already
+specifically failed and needs its own retry.
 
 **Why a template message, not free text:** WhatsApp only allows free-form
 text replies within a 24-hour window after the *user* messages the

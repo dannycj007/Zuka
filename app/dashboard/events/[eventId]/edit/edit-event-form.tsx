@@ -20,16 +20,18 @@ const EVENT_TYPES = [
 export function EditEventForm({
   event,
   themes,
+  currentImageUrl,
   action,
 }: {
   event: Database["public"]["Tables"]["events"]["Row"];
   themes: { id: string; name: string }[];
+  currentImageUrl: string | null;
   action: (state: EventFormState, formData: FormData) => Promise<EventFormState>;
 }) {
   const [state, formAction, pending] = useActionState(action, initialState);
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form action={formAction} encType="multipart/form-data" className="space-y-4">
       <div>
         <label htmlFor="name" className="field-label">
           Event name
@@ -158,6 +160,38 @@ export function EditEventForm({
           </select>
         </div>
       )}
+
+      <div>
+        <label htmlFor="card_image" className="field-label">
+          Invitation card image (optional)
+        </label>
+        {currentImageUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={currentImageUrl}
+            alt="Current invitation card"
+            className="mb-2 aspect-[4/5] w-32 rounded-lg border border-border object-cover"
+          />
+        )}
+        <input
+          id="card_image"
+          name="card_image"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="field-input"
+        />
+        <p className="field-hint">
+          JPEG, PNG, or WebP, 5MB max. Uploading one replaces the theme&apos;s
+          flat-color card with your own design on the guest invite page.
+          Leave blank to keep the current one.
+        </p>
+        {currentImageUrl && (
+          <label className="mt-2 flex items-center gap-2 text-sm text-muted">
+            <input type="checkbox" name="remove_card_image" />
+            Remove the current image and go back to the theme&apos;s default card
+          </label>
+        )}
+      </div>
 
       <div>
         <label htmlFor="status" className="field-label">

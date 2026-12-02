@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireEvent } from "@/lib/require-event";
 import { formatTanzaniaDateTime } from "@/lib/tanzania-time";
 import { deleteGuest } from "./actions";
-import { sendInvite, sendAllPending } from "./delivery-actions";
+import { sendInvite, sendInviteBoth, sendAllPending } from "./delivery-actions";
 import { DeleteGuestButton } from "./delete-guest-button";
 import { SendInviteButton } from "./send-invite-button";
 import { SendAllButton } from "./send-all-button";
@@ -132,6 +132,10 @@ export default async function GuestsPage({
                         <SendInviteButton
                           label="WhatsApp"
                           action={sendInvite.bind(null, eventId, guest.id, "whatsapp")}
+                        />
+                        <SendInviteButton
+                          label="Both"
+                          action={sendInviteBoth.bind(null, eventId, guest.id)}
                         />
                         <a
                           href={`/i/${guest.invite_token}`}

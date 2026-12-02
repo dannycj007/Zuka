@@ -86,6 +86,26 @@ export async function sendInvite(
 }
 
 /**
+ * Sends both channels for one guest, logged as two separate
+ * delivery_events rows (one per channel) — same as clicking "SMS" then
+ * "WhatsApp" individually, just one click. Each call still writes its own
+ * success/failure independently, so one channel failing never stops the
+ * other from being attempted.
+ */
+export async function sendInviteBoth(eventId: string, guestId: string): Promise<void> {
+  const owned = await verifyGuestOwnership(eventId, guestId);
+  if (!owned) {
+    throw new Error("Guest not found.");
+  }
+
+  await sendNow(guestId, eventId, "sms");
+  await sendNow(guestId, eventId, "whatsapp");
+
+  revalidatePath(`/dashboard/events/${eventId}/guests`);
+  revalidatePath(`/dashboard/events/${eventId}/deliveries`);
+}
+
+/**
  * Sends to every guest who hasn't had a successful send attempt yet
  * (never sent, or last attempt failed) — not a blanket resend to
  * everyone, so it's safe to click again without re-messaging guests

@@ -370,3 +370,31 @@ While setting up WhatsApp Cloud API production sending (Meta Business Manager), 
 - **+255 766 148 900** — the site's public human-facing number, replacing the old one on the floating WhatsApp button (`whatsapp-float.tsx`), footer (`footer.tsx`), and the `/inquire` page's "message us on WhatsApp instead" link (`inquire-form.tsx`), plus README's reference. Someone can keep replying to this one from a normal phone with WhatsApp installed, same as before, just on a different number.
 
 No code structure changed, both numbers were already hardcoded `WHATSAPP_LINK` constants (non-secret, publicly displayed, per the existing convention), so this was a value swap across the 3 components + README.
+
+---
+
+## 2026-12-02 — 5.24 "Send both" button on the guest list
+
+**Request:** "lets have a button to send only normal text, whatsapp and another both text and whatsapp" — the guest list already had separate "SMS" and "WhatsApp" buttons per guest; this adds a third, "Both", to send through both channels in one click.
+
+**Implementation:** `sendInviteBoth(eventId, guestId)` in `delivery-actions.ts` calls the existing `sendNow()` twice (once per channel), producing two independent `delivery_events` rows, exactly as if the organiser had clicked "SMS" then "WhatsApp" separately. No schema change needed, "both" is never itself stored as a channel value, each row still records its own real channel and outcome, which is what the delivery status page already expects. One channel failing (e.g. WhatsApp's `missing_config`) never prevents the other from being attempted, since `sendNow()` only throws on a missing guest, provider failures are always caught and logged, not thrown.
+
+Added only to the guest list's per-guest row, not the delivery status page's failure-recovery buttons ("Retry" / "Try SMS" / "Try WhatsApp") — those are reacting to one channel's specific failure, where resending through a second, unrelated channel at the same time doesn't fit the same "fix this one failure" framing.
+
+---
+
+## 2026-12-02 — 5.25 Per-event custom invitation card image
+
+**Request:** "lets have a feature for customers to upload a card template manually on the system." Clarified via questions: each customer uploads per-event (not an admin-curated gallery addition), the image replaces the invite card's look on the actual guest-facing page (not just a marketing preview), using sensible upload defaults.
+
+This is new ground for the app: there was no file upload or Supabase Storage usage anywhere before this, and the real guest invite page (`/i/[token]`) only ever used theme **colors** — the photo placeholders seen earlier this session were marketing-preview-only (`theme-preview-card.tsx`, `theme-art-tile.tsx`), never rendered to a real guest. This feature sits alongside the fixed theme catalog (decision 5.6), not a reversal of it: theme colors still style everything except the header card itself, and an event with no uploaded image behaves exactly as before.
+
+**Schema** (`0012_event_card_image.sql`): `events.card_image_path text`, nullable — a storage path, never a public URL, since the bucket is private. A new `event-cards` Supabase Storage bucket, private, 5MB limit, JPEG/PNG/WebP only (enforced both at the bucket level and again in `lib/event-card-image.ts` before upload). One object per event at `<event_id>/card`, no extension, always `upsert`-overwritten, so changing file type on a later upload never leaves an orphaned object at a different key.
+
+**Access control, reusing what already exists:** storage RLS policies on `storage.objects` call `auth_owns_event()` (already `security definer` from `0007_roles_and_access.sql`), checking `(storage.foldername(name))[1]` as the event id — so the exact same "assigned customer or admin" rule that already governs editing an event's other fields governs uploading/replacing/removing its card image too, with zero new access-control concepts.
+
+**The private-bucket vs. public-guest-page tension, and how it's resolved:** the uploaded image must be visible to an anonymous guest on `/i/[token]`, who has no Supabase session and can't satisfy `auth_owns_event()`. Rather than making the bucket public (which would make every event's card image guessable/enumerable by path), `get_invite()` now also returns `card_image_path`, and `app/i/[token]/data.ts` uses the **service-role** client to sign a 1-hour URL for that one specific path, generated fresh per page load. This is safe specifically because the path comes from `get_invite()`'s own `security definer` token check, a guest never supplies or chooses the path themselves, so there's no way to use this to read another event's image, it's the same "capability via the token, not via broad access" model the rest of the public invite page already relies on.
+
+**Upload UI:** one file input + "remove current image" checkbox added to the existing `EditEventForm` (shared by `/dashboard` and `/admin`), uploading through the signed-in user's own RLS-scoped client in `updateEvent`, not the service-role client, consistent with every other write that action already makes. A thumbnail of the current image (if any) is shown via a signed URL generated server-side in each edit page.
+
+**Display:** when `card_image_path` is set, the invite page's header becomes a full `aspect-[4/5]` image with the guest's greeting and the event name overlaid at the bottom over a gradient scrim, replacing the plain-text header. No image set → identical to before, nothing changed for existing events.
