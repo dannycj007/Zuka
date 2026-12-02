@@ -74,6 +74,12 @@ create policy event_cards_delete on storage.objects
 -- (service-role client, short expiry) — this function never returns a
 -- usable URL directly, just the path, since it runs as the unprivileged
 -- anon/authenticated caller and has no storage-signing capability itself.
+--
+-- Postgres won't let CREATE OR REPLACE change a function's return columns
+-- (the new card_image_path output), so the old signature has to be
+-- dropped first.
+
+drop function if exists get_invite(text);
 
 create or replace function get_invite(p_token text)
 returns table (
