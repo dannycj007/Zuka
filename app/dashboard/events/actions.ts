@@ -75,24 +75,35 @@ export async function updateEvent(
   // it, and doing neither leaves whatever's already on the event alone
   // (same "don't touch unless the form actually says so" pattern as
   // venue_lat/lng above).
+  //
+  // Wrapped in try/catch so a storage-layer failure surfaces as a normal
+  // form error instead of an uncaught exception, which Next.js otherwise
+  // turns into an opaque "A server error occurred" page with no detail
+  // visible to the person using the form.
   const cardImageFile = formData.get("card_image");
   const removeCardImage = formData.get("remove_card_image") === "on";
   const path = cardImagePath(eventId);
 
-  if (cardImageFile instanceof File && cardImageFile.size > 0) {
-    const fileError = validateCardImageFile(cardImageFile);
-    if (fileError) return { error: fileError };
+  try {
+    if (cardImageFile instanceof File && cardImageFile.size > 0) {
+      const fileError = validateCardImageFile(cardImageFile);
+      if (fileError) return { error: fileError };
 
-    const { error: uploadError } = await supabase.storage
-      .from(EVENT_CARDS_BUCKET)
-      .upload(path, cardImageFile, { upsert: true, contentType: cardImageFile.type });
-    if (uploadError) {
-      return { error: `Couldn't upload that image: ${uploadError.message}` };
+      const { error: uploadError } = await supabase.storage
+        .from(EVENT_CARDS_BUCKET)
+        .upload(path, cardImageFile, { upsert: true, contentType: cardImageFile.type });
+      if (uploadError) {
+        return { error: `Couldn't upload that image: ${uploadError.message}` };
+      }
+      updateData.card_image_path = path;
+    } else if (removeCardImage) {
+      await supabase.storage.from(EVENT_CARDS_BUCKET).remove([path]);
+      updateData.card_image_path = null;
     }
-    updateData.card_image_path = path;
-  } else if (removeCardImage) {
-    await supabase.storage.from(EVENT_CARDS_BUCKET).remove([path]);
-    updateData.card_image_path = null;
+  } catch (err) {
+    return {
+      error: `Image upload failed: ${err instanceof Error ? err.message : String(err)}`,
+    };
   }
 
   const { error } = await supabase.from("events").update(updateData).eq("id", eventId);
