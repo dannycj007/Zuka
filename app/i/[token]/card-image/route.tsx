@@ -2,17 +2,11 @@ import { loadInvite } from "../data";
 import { generateQrDataUrl } from "@/lib/qr";
 import { getSiteUrl } from "@/lib/site-url";
 import { parseCardLayout } from "@/lib/card-layout";
-import { renderCardImage } from "@/lib/card-image-render";
+import { parseThemeConfig } from "@/lib/theme";
+import { renderCardImage, renderThemedCardImage } from "@/lib/card-image-render";
 
 /**
- * One personalized card image per guest: their uploaded event's card
- * photo, with the guest's name and their check-in QR baked directly
- * into the pixels (not an HTML overlay), positioned per that event's
- * CardLayout (decision 5.29 — configured via the drag-and-drop editor
- * at /dashboard/events/[eventId]/card-layout, since a real uploaded
- * invitation design has its own artwork and its own specific spot for a
- * name, not a one-size-fits-all placement). Requested as an actual
- * image by:
+ * One personalized card image per guest, requested as an actual image by:
  *   - the invite page's hero (app/i/[token]/page.tsx), as an <img> src
  *   - the WhatsApp send (delivery-actions.ts), as the template's
  *     required Image header (decision 5.27) — Meta fetches this URL
@@ -20,9 +14,19 @@ import { renderCardImage } from "@/lib/card-image-render";
  *     overlay (as the web page alone could get away with) wouldn't
  *     reach WhatsApp at all.
  *
- * 404s when the event has no uploaded card image — callers fall back to
- * their own plain-text/no-image behavior in that case rather than
- * rendering a broken image.
+ * Two renders, chosen by whether the event has an uploaded card photo:
+ *   - has one: the photo with the guest's name and QR baked in,
+ *     positioned per that event's CardLayout (decision 5.29's
+ *     drag-and-drop editor — a real uploaded design has its own artwork
+ *     and its own specific spot for a name, not one-size-fits-all).
+ *   - doesn't: a decorative, theme-colored card (decision 5.30) — every
+ *     event gets a real personalized card this way, not just ones with
+ *     a custom upload, which is also why WhatsApp sending no longer
+ *     needs to be blocked for events without a photo (delivery-actions.ts
+ *     used to do exactly that).
+ *
+ * Only 404s when the token itself doesn't resolve to a real invite at
+ * all — there's always *some* image to render for a real one.
  */
 export async function GET(
   _request: Request,
@@ -31,18 +35,26 @@ export async function GET(
   const { token } = await params;
   const invite = await loadInvite(token);
 
-  if (!invite || !invite.cardImageUrl) {
+  if (!invite) {
     return new Response("Not found", { status: 404 });
   }
 
   const siteUrl = await getSiteUrl();
   const qrDataUrl = await generateQrDataUrl(`${siteUrl}/i/${token}`);
-  const layout = parseCardLayout(invite.cardLayout);
 
-  return renderCardImage({
-    imageUrl: invite.cardImageUrl,
+  if (invite.cardImageUrl) {
+    return renderCardImage({
+      imageUrl: invite.cardImageUrl,
+      guestName: invite.fullName,
+      qrDataUrl,
+      layout: parseCardLayout(invite.cardLayout),
+    });
+  }
+
+  return renderThemedCardImage({
+    theme: parseThemeConfig(invite.themeConfig),
+    eventName: invite.eventName,
     guestName: invite.fullName,
     qrDataUrl,
-    layout,
   });
 }

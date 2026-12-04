@@ -46,31 +46,21 @@ async function sendNow(guestId: string, eventId: string, channel: DeliveryChanne
   let result: SendMessageResult;
 
   if (channel === "whatsapp") {
-    if (!context.cardImagePath) {
-      // No API call at all — the approved template requires a header
-      // image unconditionally, so this would fail on Meta's side anyway
-      // (decision 5.27: require an image rather than a generic fallback).
-      result = {
-        ok: false,
-        errorCode: "missing_card_image",
-        errorMessage:
-          "This event has no invitation card image yet. Upload one on the event's edit page before sending WhatsApp invites.",
-      };
-    } else {
-      // The personalized card image (guest name + event + QR baked into
-      // the pixels by app/i/[token]/card-image, decision 5.28) — Meta
-      // fetches this URL itself, so it goes through our own public
-      // route rather than a direct signed Supabase Storage link. That
-      // route resolves the private storage object server-side; Meta
-      // never touches Supabase directly.
-      result = await new WhatsAppProvider().send({
-        to: context.phoneE164,
-        text: "",
-        templateParams: [context.fullName, context.eventName, inviteUrl],
-        language: context.language,
-        headerImageUrl: `${inviteUrl}/card-image`,
-      });
-    }
+    // The personalized card image (guest name + QR, plus the event name
+    // when there's no uploaded photo — decision 5.30) — Meta fetches
+    // this URL itself, so it goes through our own public route rather
+    // than a direct signed Supabase Storage link. That route resolves
+    // the private storage object server-side when there is one; Meta
+    // never touches Supabase directly. Every event has *some* card image
+    // now (a decorative theme-colored one as the fallback), so unlike
+    // before 5.30 there's no missing_card_image case to check for here.
+    result = await new WhatsAppProvider().send({
+      to: context.phoneE164,
+      text: "",
+      templateParams: [context.fullName, context.eventName, inviteUrl],
+      language: context.language,
+      headerImageUrl: `${inviteUrl}/card-image`,
+    });
   } else {
     result = await new HudumaSmsProvider().send({
       to: context.phoneE164,

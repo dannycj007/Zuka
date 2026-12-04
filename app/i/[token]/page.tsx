@@ -9,7 +9,6 @@ import { getMapsUrl, getMapEmbedUrl, getGoogleCalendarUrl } from "@/lib/invite-l
 import { getSiteUrl } from "@/lib/site-url";
 import { Countdown } from "./countdown";
 import { RsvpButtons } from "./rsvp-buttons";
-import { NavArrows } from "@/components/ui/nav-arrows";
 
 export async function generateMetadata({
   params,
@@ -53,30 +52,21 @@ export default async function InvitePage({
       className="min-h-screen bg-[var(--zuka-bg)] text-[var(--zuka-fg)]"
     >
       <div className="mx-auto flex max-w-md flex-col gap-6 px-5 py-10">
-        <NavArrows buttonClassName="text-[var(--zuka-fg)] opacity-60 hover:opacity-100" />
-
-        {invite.cardImageUrl ? (
-          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl shadow-sm">
-            {/* Personalized card (name, event, QR baked into the pixels
-                by app/i/[token]/card-image) — the same image used as the
-                WhatsApp header, so the guest sees one consistent "card"
-                everywhere, not a plain photo here and a different
-                personalized one in WhatsApp. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`/i/${token}/card-image`}
-              alt={dict.invitedTo(invite.eventName)}
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-          </div>
-        ) : (
-          <header>
-            <p className="text-sm opacity-70">{dict.greeting(invite.fullName)}</p>
-            <h1 className="mt-1 text-2xl font-semibold leading-snug">
-              {dict.invitedTo(invite.eventName)}
-            </h1>
-          </header>
-        )}
+        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl shadow-sm">
+          {/* Personalized card (name, QR, and — for events with no
+              uploaded photo — the event name too, baked into the pixels
+              by app/i/[token]/card-image) — the same image used as the
+              WhatsApp header, so the guest sees one consistent "card"
+              everywhere. Decision 5.30: every event gets a real card
+              image this way, uploaded photo or not, so there's no
+              plain-text fallback left to branch on here. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={`/i/${token}/card-image`}
+            alt={dict.invitedTo(invite.eventName)}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        </div>
 
         <Countdown startsAt={invite.startsAt} dict={clientDict} />
 
