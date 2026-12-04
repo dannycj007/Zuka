@@ -5,15 +5,19 @@ const DEFAULT_API_VERSION = "v23.0";
 /**
  * WhatsApp's own language codes for template translations don't always
  * match ISO 639-1 (what the rest of this app uses via Lang = "en"|"sw").
- * Verified via Meta's supported-languages docs (mirrored by several BSPs
- * since developers.facebook.com is unreachable from this environment):
- * Swahili is "swa", not "sw" — a wrong code here fails silently as
- * "template not found" rather than an obvious auth error, so this map is
- * deliberately explicit rather than assumed.
+ *
+ * Corrected 2026-12-04: this previously mapped "sw" to "swa", based on
+ * secondhand docs mirrored by third parties (developers.facebook.com was
+ * unreachable from this environment at the time). That turned out to be
+ * wrong — a real send against the actual approved "event_invite"
+ * template failed with Meta's own error `template name (event_invite)
+ * does not exist in swa (132001)`. Meta's real system is the only
+ * authoritative source here, so this now matches plain "sw", the code
+ * the template was actually approved under.
  */
 const WHATSAPP_LANGUAGE_CODES: Record<string, string> = {
   en: "en_US",
-  sw: "swa",
+  sw: "sw",
 };
 
 /**

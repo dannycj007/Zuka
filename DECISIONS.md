@@ -398,3 +398,13 @@ This is new ground for the app: there was no file upload or Supabase Storage usa
 **Upload UI:** one file input + "remove current image" checkbox added to the existing `EditEventForm` (shared by `/dashboard` and `/admin`), uploading through the signed-in user's own RLS-scoped client in `updateEvent`, not the service-role client, consistent with every other write that action already makes. A thumbnail of the current image (if any) is shown via a signed URL generated server-side in each edit page.
 
 **Display:** when `card_image_path` is set, the invite page's header becomes a full `aspect-[4/5]` image with the guest's greeting and the event name overlaid at the bottom over a gradient scrim, replacing the plain-text header. No image set → identical to before, nothing changed for existing events.
+
+---
+
+## 2026-12-04 — 5.26 WhatsApp fully live; Swahili language code correction
+
+WhatsApp Cloud API sending is now live in production: permanent System User access token, the real Phone Number ID for +255 709 282 900 (now showing "Registered", not "Pending" — that cleared on its own once Business Verification, already completed earlier, was in place), the webhook configured and validated (`https://zuka.elmntrx.co.tz/api/webhooks/whatsapp`), and the real `event_invite` template (English + Swahili, 3 variables) approved by Meta as **Marketing** category (not Utility — Meta's own call on review, despite trying for Utility first to save on per-message cost).
+
+**Bug found via the first real send, not a design decision:** `lib/delivery/whatsapp.ts`'s `WHATSAPP_LANGUAGE_CODES` map previously translated `sw` → `swa`, based on secondhand documentation (`developers.facebook.com` was unreachable from this environment when that was written, so it relied on mirrors). A real send to a Swahili-language event failed with Meta's own API error: `template name (event_invite) does not exist in swa (132001)`, the template was approved under the plain `sw` code, not `swa`. Fixed to map `sw` → `sw` directly. This is a case where a live API response is a more authoritative source than documentation cross-referenced secondhand, worth remembering if other WhatsApp language-code assumptions surface issues later (the English mapping, `en` → `en_US`, is unaffected and was confirmed working by the same real sends).
+
+Also added this session: the "Both" send button (decision 5.24) and per-event custom card image upload (decision 5.25) — see those entries above; both shipped the same day as this WhatsApp go-live work.

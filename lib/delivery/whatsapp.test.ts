@@ -73,7 +73,7 @@ test("sends a template message with the correct endpoint, auth, and payload shap
   assert.deepEqual(result, { ok: true, providerMessageId: "wamid.abc123" });
 });
 
-test("maps Swahili to WhatsApp's 'swa' code, not 'sw'", async () => {
+test("maps Swahili to WhatsApp's 'sw' code (matching the approved event_invite template)", async () => {
   let capturedBody: string | undefined;
   globalThis.fetch = (async (_url: string, init?: RequestInit) => {
     capturedBody = init?.body as string;
@@ -83,7 +83,7 @@ test("maps Swahili to WhatsApp's 'swa' code, not 'sw'", async () => {
   const provider = new WhatsAppProvider();
   await provider.send({ to: "255700000000", text: "", templateParams: ["a", "b", "c"], language: "sw" });
 
-  assert.equal(JSON.parse(capturedBody!).template.language.code, "swa");
+  assert.equal(JSON.parse(capturedBody!).template.language.code, "sw");
 });
 
 test("defaults to English when language is missing", async () => {
