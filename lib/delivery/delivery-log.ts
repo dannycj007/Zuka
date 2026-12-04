@@ -17,6 +17,7 @@ export type GuestSendContext = {
   eventName: string;
   language: string;
   inviteToken: string;
+  cardImagePath: string | null;
 };
 
 export async function loadGuestForSend(guestId: string): Promise<GuestSendContext | null> {
@@ -35,7 +36,7 @@ export async function loadGuestForSend(guestId: string): Promise<GuestSendContex
 
   const { data: event } = await admin
     .from("events")
-    .select("name, language")
+    .select("name, language, card_image_path")
     .eq("id", guest.event_id)
     .maybeSingle();
   if (!event) return null;
@@ -48,6 +49,7 @@ export async function loadGuestForSend(guestId: string): Promise<GuestSendContex
     eventName: event.name,
     language: event.language,
     inviteToken: guest.invite_token,
+    cardImagePath: event.card_image_path,
   };
 }
 

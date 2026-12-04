@@ -56,7 +56,7 @@ export class WhatsAppProvider implements DeliveryProvider {
   readonly channel = "whatsapp" as const;
   readonly providerName = "whatsapp" as const;
 
-  async send({ to, templateParams, language }: SendMessageInput): Promise<SendMessageResult> {
+  async send({ to, templateParams, language, headerImageUrl }: SendMessageInput): Promise<SendMessageResult> {
     const accessToken = process.env.WHATSAPP_ACCESS_TOKEN;
     const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
     const templateName = process.env.WHATSAPP_TEMPLATE_NAME;
@@ -74,6 +74,19 @@ export class WhatsAppProvider implements DeliveryProvider {
         ok: false,
         errorCode: "missing_config",
         errorMessage: `${missing} not configured.`,
+      };
+    }
+
+    // The approved event_invite template has a required Image header on
+    // every language variant (confirmed by a real send failing with
+    // "header: Format mismatch, expected IMAGE, received UNKNOWN" when
+    // none was sent) — there's no template variant without one, so this
+    // can't be sent at all without an image.
+    if (!headerImageUrl) {
+      return {
+        ok: false,
+        errorCode: "missing_header_image",
+        errorMessage: "The approved template requires a header image, but none was provided.",
       };
     }
 
@@ -97,6 +110,10 @@ export class WhatsAppProvider implements DeliveryProvider {
             name: templateName,
             language: { code: languageCode },
             components: [
+              {
+                type: "header",
+                parameters: [{ type: "image", image: { link: headerImageUrl } }],
+              },
               {
                 type: "body",
                 parameters: (templateParams ?? []).map((text) => ({ type: "text", text })),

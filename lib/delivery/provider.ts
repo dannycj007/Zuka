@@ -17,9 +17,16 @@ export type SendMessageInput = {
   templateParams?: string[];
   /** The app's own language code ("en" | "sw") for picking which
    * template translation to send. WhatsAppProvider-only — it maps this
-   * to WhatsApp's own language codes internally (notably "sw" -> "swa",
-   * not the ISO 639-1 code most other providers use). */
+   * to WhatsApp's own language codes internally. */
   language?: string;
+  /** URL (public, or signed and short-lived) for the WhatsApp template's
+   * required Image header. WhatsAppProvider-only, and mandatory in
+   * practice: the approved event_invite template has an Image header on
+   * every language variant, so a send without one fails. The caller
+   * (delivery-actions.ts) is responsible for not attempting a WhatsApp
+   * send at all when an event has no card image, rather than relying on
+   * this provider to paper over it. */
+  headerImageUrl?: string;
 };
 
 export type SendMessageResult =

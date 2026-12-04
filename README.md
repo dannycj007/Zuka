@@ -401,16 +401,37 @@ technical limitation this app could route around.
 5. **Add payment / Business Verification**: pure Meta Business Manager
    steps with nothing in this codebase — follow their dashboard.
 
-### Live status as of 2026-09-29
+### Live status as of 2026-12-04
 
-Code is written and unit tested (`lib/delivery/whatsapp.test.ts`), but
-**no real message has been sent yet** — your Business Manager account
-exists but Business Verification hasn't completed. Until it does, Meta
-only allows sending to up to 5 phone numbers you've manually added as
-test recipients in the App Dashboard, not your real guest list. Every
-send attempt outside that constraint fails cleanly and gets logged to
-`delivery_events` with Meta's real error message, same graceful-failure
-pattern as NextSMS's pre-approval period.
+Fully live in production: permanent System User token, phone number
+registered and verified, webhook configured, and the real `event_invite`
+template approved (English + Swahili, as **Marketing** category — Meta's
+own call on review, not Utility, despite trying for the cheaper tier
+first).
+
+**The approved template has a required Image header on every language
+variant** — this wasn't the original plan (text-only, matching the SMS
+wording), but it's what got approved, and Meta requires an image on
+every single send through it, no exceptions. There's no way to omit it.
+This app handles it by using the event's own uploaded card image (see
+"Custom invitation card image" above) as the WhatsApp header: `lib/delivery/whatsapp.ts`'s
+`send()` takes a mandatory `headerImageUrl`, and
+`app/dashboard/events/[eventId]/guests/delivery-actions.ts` generates a
+short-lived (5 minute) signed URL from the private `event-cards` bucket
+for Meta to fetch once per send. **Consequence**: an event with no
+uploaded card image can't send WhatsApp invites at all — the WhatsApp
+button fails immediately with a clear `missing_card_image` error
+(no API call even attempted) rather than a confusing Meta-side failure.
+This was a deliberate choice (decision 5.27) over building a generic
+fallback placeholder image: every event needs a real card image before
+WhatsApp sending works, full stop.
+
+**Language code correction (decision 5.26)**: `WHATSAPP_LANGUAGE_CODES`
+maps `sw` → `sw` directly, not `swa` as earlier (incorrect) documentation
+assumed — this was only discovered via a real send failing with Meta's
+own `template name (event_invite) does not exist in swa (132001)` error.
+The approved template's actual language code is the authoritative source
+here, not secondhand docs.
 
 **Trade-off worth knowing:** no automatic WhatsApp→SMS fallback (the
 original brief's Inngest-era plan had one). Building that needs the

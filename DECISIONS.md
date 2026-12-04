@@ -408,3 +408,21 @@ WhatsApp Cloud API sending is now live in production: permanent System User acce
 **Bug found via the first real send, not a design decision:** `lib/delivery/whatsapp.ts`'s `WHATSAPP_LANGUAGE_CODES` map previously translated `sw` → `swa`, based on secondhand documentation (`developers.facebook.com` was unreachable from this environment when that was written, so it relied on mirrors). A real send to a Swahili-language event failed with Meta's own API error: `template name (event_invite) does not exist in swa (132001)`, the template was approved under the plain `sw` code, not `swa`. Fixed to map `sw` → `sw` directly. This is a case where a live API response is a more authoritative source than documentation cross-referenced secondhand, worth remembering if other WhatsApp language-code assumptions surface issues later (the English mapping, `en` → `en_US`, is unaffected and was confirmed working by the same real sends).
 
 Also added this session: the "Both" send button (decision 5.24) and per-event custom card image upload (decision 5.25) — see those entries above; both shipped the same day as this WhatsApp go-live work.
+
+---
+
+## 2026-12-04 — 5.27 WhatsApp template's required Image header, and requiring a card image before sending
+
+**What happened:** the second real send attempt (after fixing decision 5.26's language code bug) failed with Meta's own error `header: Format mismatch, expected IMAGE, received UNKNOWN (132012)`. The approved `event_invite` template turned out to have an **Image header** configured during template creation (not something originally planned — the design was always plain text, matching the SMS wording) — WhatsApp requires an attached image on literally every send through a template with an Image header, no way to omit it once approved.
+
+**Decision, once this was discovered:** rather than treat it as a mistake to undo (re-editing/resubmitting the template without a header, another review wait), the user explicitly wanted WhatsApp invites to actually carry images: *"I want my invitations to have images though."* This lines up naturally with decision 5.25's per-event card image upload, already built the same day — so the fix was to make the WhatsApp send use that same uploaded image as the template's header, rather than fight the approved template's shape.
+
+**The harder call: what happens for an event with no uploaded card image?** Asked directly rather than assumed: build a generic ZukaEvents-branded fallback placeholder image, or require a real upload first. Chosen: **require an image, no generic fallback.** An event's WhatsApp button fails immediately with a clear `missing_card_image` error (no API call even attempted, since it would fail on Meta's side anyway) until the organiser uploads a card image on that event's edit page. SMS remains fully available regardless — this only gates the WhatsApp channel specifically.
+
+**Implementation:**
+- `lib/delivery/provider.ts`: `SendMessageInput` gains `headerImageUrl?: string` (WhatsApp-only; SMS ignores it).
+- `lib/delivery/whatsapp.ts`: builds a `{type: "header", parameters: [{type: "image", image: {link: headerImageUrl}}]}` component alongside the existing body component. Returns a clean `missing_header_image` error (not a malformed request to Meta) if the provider is ever called without one — defensive, since the call site is supposed to prevent this entirely.
+- `lib/delivery/delivery-log.ts`: `GuestSendContext` now also carries `cardImagePath`, read from the event alongside name/language.
+- `app/dashboard/events/[eventId]/guests/delivery-actions.ts`: before attempting a WhatsApp send, checks `context.cardImagePath`. None set → logs a `missing_card_image` failure and returns without calling the WhatsApp API at all. Set → generates a 5-minute signed URL from the private `event-cards` bucket (service-role client, same posture as the rest of `delivery-log.ts`, which already uses it for every `delivery_events` write) and passes it as `headerImageUrl`. Five minutes is deliberately short: Meta fetches the image once, synchronously, as part of processing the send, there's no reason for the URL to stay valid any longer than that.
+
+No schema change needed — this reuses `events.card_image_path` from decision 5.25 as-is, the two features turned out to compose for free once the template's real shape was known.

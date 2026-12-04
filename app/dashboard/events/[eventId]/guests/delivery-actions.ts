@@ -5,9 +5,23 @@ import { createClient } from "@/lib/supabase/server";
 import { nextAttemptNumber, recordDeliveryEvent, loadGuestForSend } from "@/lib/delivery/delivery-log";
 import { HudumaSmsProvider } from "@/lib/delivery/hudumasms";
 import { WhatsAppProvider } from "@/lib/delivery/whatsapp";
-import type { DeliveryChannelName } from "@/lib/delivery/provider";
+import type { DeliveryChannelName, SendMessageResult } from "@/lib/delivery/provider";
 import { getInviteSmsText } from "@/lib/i18n";
 import { getSiteUrl } from "@/lib/site-url";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { EVENT_CARDS_BUCKET } from "@/lib/event-card-image";
+
+/** The approved event_invite WhatsApp template requires an Image header
+ * on every send (see DECISIONS.md, 5.26/5.27) — this generates a
+ * short-lived signed URL for Meta to fetch once at send time, from the
+ * same private bucket app/i/[token]/data.ts signs for the guest invite
+ * page, via the service-role client since this already runs after
+ * sendInvite's own ownership check, same posture as delivery-log.ts. */
+async function cardImageHeaderUrl(cardImagePath: string): Promise<string | null> {
+  const admin = createAdminClient();
+  const { data } = await admin.storage.from(EVENT_CARDS_BUCKET).createSignedUrl(cardImagePath, 300);
+  return data?.signedUrl ?? null;
+}
 
 async function verifyGuestOwnership(eventId: string, guestId: string): Promise<boolean> {
   // Authenticated, RLS-scoped client — this is the ownership check, done
@@ -43,18 +57,41 @@ async function sendNow(guestId: string, eventId: string, channel: DeliveryChanne
 
   const attemptNumber = await nextAttemptNumber(guestId);
 
-  const result =
-    channel === "whatsapp"
-      ? await new WhatsAppProvider().send({
-          to: context.phoneE164,
-          text: "",
-          templateParams: [context.fullName, context.eventName, inviteUrl],
-          language: context.language,
-        })
-      : await new HudumaSmsProvider().send({
-          to: context.phoneE164,
-          text: getInviteSmsText(context.language, context.fullName, context.eventName, inviteUrl),
-        });
+  let result: SendMessageResult;
+
+  if (channel === "whatsapp") {
+    if (!context.cardImagePath) {
+      // No API call at all — the approved template requires a header
+      // image unconditionally, so this would fail on Meta's side anyway
+      // (decision 5.27: require an image rather than a generic fallback).
+      result = {
+        ok: false,
+        errorCode: "missing_card_image",
+        errorMessage:
+          "This event has no invitation card image yet. Upload one on the event's edit page before sending WhatsApp invites.",
+      };
+    } else {
+      const headerImageUrl = await cardImageHeaderUrl(context.cardImagePath);
+      result = !headerImageUrl
+        ? {
+            ok: false,
+            errorCode: "card_image_unavailable",
+            errorMessage: "Couldn't generate a link for this event's card image. Try again shortly.",
+          }
+        : await new WhatsAppProvider().send({
+            to: context.phoneE164,
+            text: "",
+            templateParams: [context.fullName, context.eventName, inviteUrl],
+            language: context.language,
+            headerImageUrl,
+          });
+    }
+  } else {
+    result = await new HudumaSmsProvider().send({
+      to: context.phoneE164,
+      text: getInviteSmsText(context.language, context.fullName, context.eventName, inviteUrl),
+    });
+  }
 
   await recordDeliveryEvent({
     guestId,

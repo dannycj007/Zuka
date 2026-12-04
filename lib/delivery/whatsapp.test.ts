@@ -41,6 +41,7 @@ test("sends a template message with the correct endpoint, auth, and payload shap
     text: "",
     templateParams: ["Grace", "Amina & Baraka's Wedding", "https://zuka.app/i/tok123"],
     language: "en",
+    headerImageUrl: "https://example.supabase.co/storage/v1/object/sign/event-cards/evt1/card?token=abc",
   });
 
   assert.equal(capturedUrl, "https://graph.facebook.com/v23.0/1234567890/messages");
@@ -59,6 +60,15 @@ test("sends a template message with the correct endpoint, auth, and payload shap
       language: { code: "en_US" },
       components: [
         {
+          type: "header",
+          parameters: [
+            {
+              type: "image",
+              image: { link: "https://example.supabase.co/storage/v1/object/sign/event-cards/evt1/card?token=abc" },
+            },
+          ],
+        },
+        {
           type: "body",
           parameters: [
             { type: "text", text: "Grace" },
@@ -73,6 +83,24 @@ test("sends a template message with the correct endpoint, auth, and payload shap
   assert.deepEqual(result, { ok: true, providerMessageId: "wamid.abc123" });
 });
 
+test("returns a missing_header_image error and does not call fetch when no header image is given", async () => {
+  let fetchCalled = false;
+  globalThis.fetch = (async () => {
+    fetchCalled = true;
+    return new Response("", { status: 200 });
+  }) as typeof fetch;
+
+  const provider = new WhatsAppProvider();
+  const result = await provider.send({ to: "255700000000", text: "", templateParams: ["a", "b", "c"] });
+
+  assert.equal(fetchCalled, false);
+  assert.deepEqual(result, {
+    ok: false,
+    errorCode: "missing_header_image",
+    errorMessage: "The approved template requires a header image, but none was provided.",
+  });
+});
+
 test("maps Swahili to WhatsApp's 'sw' code (matching the approved event_invite template)", async () => {
   let capturedBody: string | undefined;
   globalThis.fetch = (async (_url: string, init?: RequestInit) => {
@@ -81,7 +109,13 @@ test("maps Swahili to WhatsApp's 'sw' code (matching the approved event_invite t
   }) as typeof fetch;
 
   const provider = new WhatsAppProvider();
-  await provider.send({ to: "255700000000", text: "", templateParams: ["a", "b", "c"], language: "sw" });
+  await provider.send({
+    to: "255700000000",
+    text: "",
+    templateParams: ["a", "b", "c"],
+    language: "sw",
+    headerImageUrl: "https://example.com/card.jpg",
+  });
 
   assert.equal(JSON.parse(capturedBody!).template.language.code, "sw");
 });
@@ -94,7 +128,12 @@ test("defaults to English when language is missing", async () => {
   }) as typeof fetch;
 
   const provider = new WhatsAppProvider();
-  await provider.send({ to: "255700000000", text: "", templateParams: ["a", "b", "c"] });
+  await provider.send({
+    to: "255700000000",
+    text: "",
+    templateParams: ["a", "b", "c"],
+    headerImageUrl: "https://example.com/card.jpg",
+  });
 
   assert.equal(JSON.parse(capturedBody!).template.language.code, "en_US");
 });
@@ -108,7 +147,12 @@ test("respects WHATSAPP_API_VERSION when set", async () => {
   }) as typeof fetch;
 
   const provider = new WhatsAppProvider();
-  await provider.send({ to: "255700000000", text: "", templateParams: [] });
+  await provider.send({
+    to: "255700000000",
+    text: "",
+    templateParams: [],
+    headerImageUrl: "https://example.com/card.jpg",
+  });
 
   assert.equal(capturedUrl, "https://graph.facebook.com/v20.0/1234567890/messages");
 });
@@ -147,7 +191,12 @@ test("surfaces a template/auth failure using error_data.details", async () => {
   }) as typeof fetch;
 
   const provider = new WhatsAppProvider();
-  const result = await provider.send({ to: "255700000000", text: "", templateParams: [] });
+  const result = await provider.send({
+    to: "255700000000",
+    text: "",
+    templateParams: [],
+    headerImageUrl: "https://example.com/card.jpg",
+  });
 
   assert.deepEqual(result, {
     ok: false,
@@ -162,7 +211,12 @@ test("returns a network error when fetch throws", async () => {
   }) as typeof fetch;
 
   const provider = new WhatsAppProvider();
-  const result = await provider.send({ to: "255700000000", text: "", templateParams: [] });
+  const result = await provider.send({
+    to: "255700000000",
+    text: "",
+    templateParams: [],
+    headerImageUrl: "https://example.com/card.jpg",
+  });
 
   assert.deepEqual(result, {
     ok: false,
@@ -177,7 +231,12 @@ test("degrades gracefully when the error body isn't JSON", async () => {
   }) as typeof fetch;
 
   const provider = new WhatsAppProvider();
-  const result = await provider.send({ to: "255700000000", text: "", templateParams: [] });
+  const result = await provider.send({
+    to: "255700000000",
+    text: "",
+    templateParams: [],
+    headerImageUrl: "https://example.com/card.jpg",
+  });
 
   assert.equal(result.ok, false);
   assert.equal(!result.ok && result.errorCode, "502");
