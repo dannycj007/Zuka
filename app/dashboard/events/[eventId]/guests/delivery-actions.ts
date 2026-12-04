@@ -8,20 +8,6 @@ import { WhatsAppProvider } from "@/lib/delivery/whatsapp";
 import type { DeliveryChannelName, SendMessageResult } from "@/lib/delivery/provider";
 import { getInviteSmsText } from "@/lib/i18n";
 import { getSiteUrl } from "@/lib/site-url";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { EVENT_CARDS_BUCKET } from "@/lib/event-card-image";
-
-/** The approved event_invite WhatsApp template requires an Image header
- * on every send (see DECISIONS.md, 5.26/5.27) — this generates a
- * short-lived signed URL for Meta to fetch once at send time, from the
- * same private bucket app/i/[token]/data.ts signs for the guest invite
- * page, via the service-role client since this already runs after
- * sendInvite's own ownership check, same posture as delivery-log.ts. */
-async function cardImageHeaderUrl(cardImagePath: string): Promise<string | null> {
-  const admin = createAdminClient();
-  const { data } = await admin.storage.from(EVENT_CARDS_BUCKET).createSignedUrl(cardImagePath, 300);
-  return data?.signedUrl ?? null;
-}
 
 async function verifyGuestOwnership(eventId: string, guestId: string): Promise<boolean> {
   // Authenticated, RLS-scoped client — this is the ownership check, done
@@ -71,20 +57,19 @@ async function sendNow(guestId: string, eventId: string, channel: DeliveryChanne
           "This event has no invitation card image yet. Upload one on the event's edit page before sending WhatsApp invites.",
       };
     } else {
-      const headerImageUrl = await cardImageHeaderUrl(context.cardImagePath);
-      result = !headerImageUrl
-        ? {
-            ok: false,
-            errorCode: "card_image_unavailable",
-            errorMessage: "Couldn't generate a link for this event's card image. Try again shortly.",
-          }
-        : await new WhatsAppProvider().send({
-            to: context.phoneE164,
-            text: "",
-            templateParams: [context.fullName, context.eventName, inviteUrl],
-            language: context.language,
-            headerImageUrl,
-          });
+      // The personalized card image (guest name + event + QR baked into
+      // the pixels by app/i/[token]/card-image, decision 5.28) — Meta
+      // fetches this URL itself, so it goes through our own public
+      // route rather than a direct signed Supabase Storage link. That
+      // route resolves the private storage object server-side; Meta
+      // never touches Supabase directly.
+      result = await new WhatsAppProvider().send({
+        to: context.phoneE164,
+        text: "",
+        templateParams: [context.fullName, context.eventName, inviteUrl],
+        language: context.language,
+        headerImageUrl: `${inviteUrl}/card-image`,
+      });
     }
   } else {
     result = await new HudumaSmsProvider().send({

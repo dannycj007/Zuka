@@ -19,3 +19,19 @@ export async function generateQrSvg(data: string): Promise<string> {
     color: { dark: "#000000", light: "#00000000" },
   });
 }
+
+/**
+ * Same QR, as a PNG data URL instead of inline SVG — for embedding in an
+ * `<img>` inside a next/og ImageResponse tree (app/i/[token]/card-image),
+ * which renders via Satori/resvg and needs a raster source, not markup.
+ * Opaque white background here (unlike generateQrSvg's transparent one):
+ * this always sits inside its own white card in the composed image, so
+ * transparency would just reveal that same white anyway.
+ */
+export async function generateQrDataUrl(data: string): Promise<string> {
+  return QRCode.toDataURL(data, {
+    errorCorrectionLevel: "M",
+    margin: 1,
+    color: { dark: "#000000", light: "#ffffff" },
+  });
+}

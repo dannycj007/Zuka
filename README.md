@@ -142,6 +142,14 @@ invite page (event details, RSVP, entry pass sections); only the header
   controls the path, so this can't be used to read another event's
   image. The signed URL is generated fresh on every page load, not
   cached beyond that one request.
+- **Personalized per guest (added 2026-12-04, decision 5.28)**: the
+  header "card" guests actually see isn't the raw uploaded photo, it's
+  `app/i/[token]/card-image/route.tsx`, a `next/og` `ImageResponse` that
+  composites that photo with the guest's name, the event name, and their
+  check-in QR code baked into the image itself. The same route is also
+  what gets attached as the WhatsApp message's header image (see
+  "WhatsApp" below), so a guest sees one consistent personalized card
+  whether they open the link or receive it on WhatsApp.
 
 ## Access control & roles
 
@@ -413,18 +421,26 @@ first).
 variant** — this wasn't the original plan (text-only, matching the SMS
 wording), but it's what got approved, and Meta requires an image on
 every single send through it, no exceptions. There's no way to omit it.
-This app handles it by using the event's own uploaded card image (see
-"Custom invitation card image" above) as the WhatsApp header: `lib/delivery/whatsapp.ts`'s
-`send()` takes a mandatory `headerImageUrl`, and
-`app/dashboard/events/[eventId]/guests/delivery-actions.ts` generates a
-short-lived (5 minute) signed URL from the private `event-cards` bucket
-for Meta to fetch once per send. **Consequence**: an event with no
-uploaded card image can't send WhatsApp invites at all — the WhatsApp
-button fails immediately with a clear `missing_card_image` error
-(no API call even attempted) rather than a confusing Meta-side failure.
-This was a deliberate choice (decision 5.27) over building a generic
-fallback placeholder image: every event needs a real card image before
-WhatsApp sending works, full stop.
+**Consequence**: an event with no uploaded card image can't send
+WhatsApp invites at all — the WhatsApp button fails immediately with a
+clear `missing_card_image` error (no API call even attempted) rather
+than a confusing Meta-side failure. This was a deliberate choice
+(decision 5.27) over building a generic fallback placeholder image:
+every event needs a real card image before WhatsApp sending works,
+full stop.
+
+**That header image is personalized per guest (decision 5.28)**: rather
+than send the plain uploaded photo as-is, `app/i/[token]/card-image/route.tsx`
+(a `next/og` `ImageResponse`, same mechanism as `opengraph-image.tsx`)
+composites the event's photo with the guest's name, the event name
+(both localized, English or Swahili), and their check-in QR code baked
+directly into the pixels. `lib/delivery/whatsapp.ts`'s `send()` takes a
+mandatory `headerImageUrl`, and `delivery-actions.ts` points it at this
+app's own `/i/{token}/card-image` URL (not a direct Supabase signed
+URL) — Meta fetches that route, which resolves the private storage
+object server-side itself, so Meta never touches Supabase directly. The
+exact same route also powers the web invite page's hero image now, one
+image, two destinations.
 
 **Language code correction (decision 5.26)**: `WHATSAPP_LANGUAGE_CODES`
 maps `sw` → `sw` directly, not `swa` as earlier (incorrect) documentation

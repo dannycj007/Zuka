@@ -426,3 +426,19 @@ Also added this session: the "Both" send button (decision 5.24) and per-event cu
 - `app/dashboard/events/[eventId]/guests/delivery-actions.ts`: before attempting a WhatsApp send, checks `context.cardImagePath`. None set → logs a `missing_card_image` failure and returns without calling the WhatsApp API at all. Set → generates a 5-minute signed URL from the private `event-cards` bucket (service-role client, same posture as the rest of `delivery-log.ts`, which already uses it for every `delivery_events` write) and passes it as `headerImageUrl`. Five minutes is deliberately short: Meta fetches the image once, synchronously, as part of processing the send, there's no reason for the URL to stay valid any longer than that.
 
 No schema change needed — this reuses `events.card_image_path` from decision 5.25 as-is, the two features turned out to compose for free once the template's real shape was known.
+
+---
+
+## 2026-12-04 — 5.28 Personalized card image (guest name + QR baked in)
+
+**Request:** "let's have the guest name appear on the card and the qr code as well" — asked where first, since it could mean the web invite page, the WhatsApp image, or both: the answer was both, using one shared personalized image rather than two different treatments.
+
+**Why this needed a real rendered image, not an HTML overlay:** the web page could already "fake" personalization by overlaying the guest's name in HTML on top of the plain uploaded photo (which is what it did before this decision). WhatsApp can't do that at all, Meta just fetches a flat image URL for the header (decision 5.27), so if the name and QR are supposed to show up there too, they have to be baked into the actual pixels.
+
+**Implementation:** a new route, `app/i/[token]/card-image/route.tsx`, using `next/og`'s `ImageResponse` (the same mechanism already powering `opengraph-image.tsx` for social-preview images, not a new dependency). For a given guest's token, it composites: the event's uploaded card photo as a full-bleed background, a bottom gradient scrim, the guest's localized greeting + event name (`lib/i18n.ts`'s existing `dict.greeting`/`dict.invitedTo`, so Swahili events render in Swahili here too, not hardcoded English), and the check-in QR code (same `/i/{token}` link as the page's own "Entry pass" section) in a small white card, bottom-left. Returns a plain 404 when the event has no uploaded image, callers fall back to their own no-image behavior rather than requesting a broken image.
+
+**Two existing call sites now point at this one route instead of their own separate handling:**
+- `app/i/[token]/page.tsx`'s hero image: now just `<img src="/i/{token}/card-image">`, replacing the old raw-photo-plus-HTML-text-overlay from decision 5.25/5.27. The HTML overlay was removed entirely rather than kept alongside the baked-in text, since showing the same greeting twice would've looked broken.
+- `app/dashboard/events/[eventId]/guests/delivery-actions.ts`'s WhatsApp header: now `${inviteUrl}/card-image` (our own public URL) instead of a direct Supabase signed URL generated in that file. This is a meaningful simplification over 5.27's original approach: Meta fetches our route, which resolves the private storage object server-side via `loadInvite` (same signed-URL mechanism as the web page already used) — Meta itself never sees a Supabase URL at all, and the 5-minute-signed-URL helper that used to live in `delivery-actions.ts` was deleted as dead code.
+
+**New small helper**: `lib/qr.ts` gained `generateQrDataUrl()` (PNG data URL via the same `qrcode` package, not a new dependency) alongside the existing `generateQrSvg()` — Satori (what `ImageResponse` renders through) needs a raster `<img>` source, not inline SVG markup, for the QR to show up correctly in the composited PNG.
