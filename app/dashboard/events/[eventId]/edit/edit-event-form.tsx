@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import type { EventFormState } from "../../actions";
 import type { Database } from "@/lib/types/database";
 import { toDatetimeLocalValue } from "@/lib/tanzania-time";
-import { Button } from "@/components/ui/button";
+import { Button, LinkButton } from "@/components/ui/button";
 
 const initialState: EventFormState = {};
 
@@ -21,11 +21,13 @@ export function EditEventForm({
   event,
   themes,
   currentImageUrl,
+  cardLayoutHref,
   action,
 }: {
   event: Database["public"]["Tables"]["events"]["Row"];
   themes: { id: string; name: string }[];
   currentImageUrl: string | null;
+  cardLayoutHref: string;
   action: (state: EventFormState, formData: FormData) => Promise<EventFormState>;
 }) {
   const [state, formAction, pending] = useActionState(action, initialState);
@@ -190,6 +192,11 @@ export function EditEventForm({
             <input type="checkbox" name="remove_card_image" />
             Remove the current image and go back to the theme&apos;s default card
           </label>
+        )}
+        {currentImageUrl && (
+          <LinkButton href={cardLayoutHref} variant="secondary" size="sm" className="mt-3">
+            Position name &amp; QR code on this image
+          </LinkButton>
         )}
       </div>
 

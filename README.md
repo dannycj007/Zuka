@@ -142,14 +142,31 @@ invite page (event details, RSVP, entry pass sections); only the header
   controls the path, so this can't be used to read another event's
   image. The signed URL is generated fresh on every page load, not
   cached beyond that one request.
-- **Personalized per guest (added 2026-12-04, decision 5.28)**: the
+- **Personalized per guest (added 2026-12-04, decisions 5.28/5.29)**: the
   header "card" guests actually see isn't the raw uploaded photo, it's
-  `app/i/[token]/card-image/route.tsx`, a `next/og` `ImageResponse` that
-  composites that photo with the guest's name, the event name, and their
-  check-in QR code baked into the image itself. The same route is also
-  what gets attached as the WhatsApp message's header image (see
-  "WhatsApp" below), so a guest sees one consistent personalized card
-  whether they open the link or receive it on WhatsApp.
+  `app/i/[token]/card-image/route.tsx`, a `next/og` `ImageResponse`
+  (rendering logic shared via `lib/card-image-render.tsx`) that
+  composites that photo with the guest's name and their check-in QR code
+  baked into the image itself. The same route is also what gets attached
+  as the WhatsApp message's header image (see "WhatsApp" below), so a
+  guest sees one consistent personalized card whether they open the link
+  or receive it on WhatsApp.
+- **Configurable placement (decision 5.29)**: a real uploaded invitation
+  design has its own artwork and its own specific blank spot for a name
+  (an underlined line, a particular corner, whatever the designer put
+  there), a fixed layout doesn't fit most real designs. `events.card_layout`
+  (jsonb, shape in `lib/card-layout.ts`) stores the name's position, font
+  (5 curated Google Fonts, bundled as TTFs in `assets/fonts/` and loaded
+  via `lib/card-fonts.ts` for Satori, not fetched from Google at render
+  time), size, and color, plus the QR code's position and size. Configured
+  via a drag-and-drop editor at `/dashboard/events/[eventId]/card-layout`
+  (mirrored under `/admin`) — drag either element directly onto a preview
+  of the uploaded photo; the preview uses `next/font/google`-loaded
+  versions of the same 5 fonts as a close approximation, with a "Preview
+  real render" button that fetches an authenticated preview route
+  (`.../card-layout/preview`) rendering through the *exact* same
+  `lib/card-image-render.tsx` the real guest-facing route uses, so there's
+  no drift between what the editor shows and what a guest actually gets.
 
 ## Access control & roles
 

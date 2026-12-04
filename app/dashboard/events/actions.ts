@@ -14,6 +14,7 @@ import {
   cardImagePath,
   validateCardImageFile,
 } from "@/lib/event-card-image";
+import { parseCardLayout, type CardLayout } from "@/lib/card-layout";
 import type { Database, EventStatus } from "@/lib/types/database";
 
 export type EventFormState = {
@@ -114,4 +115,31 @@ export async function updateEvent(
 
   revalidatePath(`/dashboard/events/${eventId}`);
   redirect(`/dashboard/events/${eventId}`);
+}
+
+/**
+ * Saves the card-layout editor's drag-and-drop result (decision 5.29).
+ * parseCardLayout() does double duty here as both normalizer and
+ * validator — it already clamps every field to a sane range and falls
+ * back field-by-field on anything malformed, so there's no separate
+ * validation step before the write.
+ */
+export async function updateCardLayout(
+  eventId: string,
+  layout: CardLayout,
+): Promise<{ error?: string }> {
+  const supabase = await createClient();
+
+  const { error } = await supabase
+    .from("events")
+    .update({ card_layout: parseCardLayout(layout) })
+    .eq("id", eventId);
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  revalidatePath(`/dashboard/events/${eventId}/card-layout`);
+  revalidatePath(`/dashboard/events/${eventId}/edit`);
+  return {};
 }

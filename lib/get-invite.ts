@@ -20,6 +20,7 @@ export type InviteData = {
   language: EventLanguage;
   themeConfig: Record<string, unknown> | null;
   cardImagePath: string | null;
+  cardLayout: Record<string, unknown> | null;
 };
 
 /**
@@ -61,5 +62,6 @@ export async function getInvite(
     language: row.language,
     themeConfig: row.theme_config,
     cardImagePath: row.card_image_path,
+    cardLayout: row.card_layout,
   };
 }

@@ -33,6 +33,7 @@ export default async function AdminEditEventPage({
           event={event}
           themes={themes ?? []}
           currentImageUrl={currentImageUrl}
+          cardLayoutHref={`/admin/events/${eventId}/card-layout`}
           action={updateEvent.bind(null, eventId)}
         />
       </Card>

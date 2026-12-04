@@ -1,17 +1,18 @@
-import { ImageResponse } from "next/og";
 import { loadInvite } from "../data";
 import { generateQrDataUrl } from "@/lib/qr";
 import { getSiteUrl } from "@/lib/site-url";
-import { getDictionary } from "@/lib/i18n";
-
-const WIDTH = 1080;
-const HEIGHT = 1350;
+import { parseCardLayout } from "@/lib/card-layout";
+import { renderCardImage } from "@/lib/card-image-render";
 
 /**
  * One personalized card image per guest: their uploaded event's card
- * photo, with the guest's name, the event name, and their check-in QR
- * baked directly into the pixels (not an HTML overlay) — this file is
- * requested as an actual image by:
+ * photo, with the guest's name and their check-in QR baked directly
+ * into the pixels (not an HTML overlay), positioned per that event's
+ * CardLayout (decision 5.29 — configured via the drag-and-drop editor
+ * at /dashboard/events/[eventId]/card-layout, since a real uploaded
+ * invitation design has its own artwork and its own specific spot for a
+ * name, not a one-size-fits-all placement). Requested as an actual
+ * image by:
  *   - the invite page's hero (app/i/[token]/page.tsx), as an <img> src
  *   - the WhatsApp send (delivery-actions.ts), as the template's
  *     required Image header (decision 5.27) — Meta fetches this URL
@@ -36,69 +37,12 @@ export async function GET(
 
   const siteUrl = await getSiteUrl();
   const qrDataUrl = await generateQrDataUrl(`${siteUrl}/i/${token}`);
-  const dict = getDictionary(invite.language);
+  const layout = parseCardLayout(invite.cardLayout);
 
-  return new ImageResponse(
-    (
-      <div style={{ width: "100%", height: "100%", display: "flex", position: "relative" }}>
-        {/* These <img> tags are Satori/ImageResponse JSX, rendered server-side
-            into a PNG, not browser HTML — next/image and alt text don't apply. */}
-        {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
-        <img
-          src={invite.cardImageUrl}
-          width={WIDTH}
-          height={HEIGHT}
-          style={{ position: "absolute", inset: 0, objectFit: "cover" }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            display: "flex",
-            background:
-              "linear-gradient(to top, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.2) 45%, rgba(0,0,0,0) 65%)",
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            left: 56,
-            right: 56,
-            bottom: 248,
-            display: "flex",
-            flexDirection: "column",
-            color: "#ffffff",
-          }}
-        >
-          <div style={{ display: "flex", fontSize: 32, opacity: 0.9 }}>{dict.greeting(invite.fullName)}</div>
-          <div
-            style={{
-              display: "flex",
-              fontSize: 50,
-              fontWeight: 700,
-              marginTop: 10,
-              lineHeight: 1.15,
-            }}
-          >
-            {dict.invitedTo(invite.eventName)}
-          </div>
-        </div>
-        <div
-          style={{
-            position: "absolute",
-            left: 56,
-            bottom: 56,
-            display: "flex",
-            background: "#ffffff",
-            borderRadius: 16,
-            padding: 14,
-          }}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
-          <img src={qrDataUrl} width={150} height={150} />
-        </div>
-      </div>
-    ),
-    { width: WIDTH, height: HEIGHT },
-  );
+  return renderCardImage({
+    imageUrl: invite.cardImageUrl,
+    guestName: invite.fullName,
+    qrDataUrl,
+    layout,
+  });
 }

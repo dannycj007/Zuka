@@ -135,6 +135,7 @@ export type Database = {
           venue_lng: number | null;
           theme_id: string | null;
           card_image_path: string | null;
+          card_layout: Record<string, unknown> | null;
           language: EventLanguage;
           status: EventStatus;
           created_at: string;
@@ -152,6 +153,7 @@ export type Database = {
           venue_lng?: number | null;
           theme_id?: string | null;
           card_image_path?: string | null;
+          card_layout?: Record<string, unknown> | null;
           language?: EventLanguage;
           status?: EventStatus;
           created_at?: string;
@@ -169,6 +171,7 @@ export type Database = {
           venue_lng: number | null;
           theme_id: string | null;
           card_image_path: string | null;
+          card_layout: Record<string, unknown> | null;
           language: EventLanguage;
           status: EventStatus;
           created_at: string;
@@ -409,6 +412,7 @@ export type Database = {
           language: EventLanguage;
           theme_config: Record<string, unknown> | null;
           card_image_path: string | null;
+          card_layout: Record<string, unknown> | null;
         }[];
       };
       submit_rsvp: {
