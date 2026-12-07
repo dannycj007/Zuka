@@ -9,6 +9,7 @@ import {
   validateEventFields,
   resolveLocationField,
 } from "@/lib/event-form-fields";
+import { EVENT_CARDS_BUCKET } from "@/lib/event-card-image";
 
 export type CreateEventState = {
   error?: string;
@@ -92,4 +93,51 @@ export async function createEvent(
   }
 
   redirect(`/admin/events/${event.id}`);
+}
+
+/**
+ * Permanently deletes a closed event — admin-only (decision 5.8 already
+ * named this as a safer default than letting a customer delete their
+ * own event; this is the first time it's actually built). Only allowed
+ * on a "closed" event, checked here as well as relying on RLS, since a
+ * live or draft event being deleted out from under guests mid-event
+ * would be a much worse mistake than this one extra check.
+ *
+ * Every row keyed to this event (guests, event_assignments,
+ * delivery_events, check_ins, scanner_codes/scanner_sessions) already
+ * cascades via `on delete cascade` foreign keys (0001_init.sql,
+ * 0007_roles_and_access.sql) — one DELETE on `events` is enough for all
+ * of Postgres's own data. The one thing that does NOT cascade is the
+ * uploaded card image in Supabase Storage (0012_event_card_image.sql) —
+ * storage.objects isn't part of the relational graph, so it's removed
+ * explicitly first, best-effort (a leftover orphaned file costs nothing
+ * and isn't worth blocking the actual deletion over).
+ */
+export async function deleteEvent(eventId: string): Promise<{ error?: string }> {
+  const supabase = await createClient();
+  await requireRole(supabase, "admin");
+
+  const { data: event } = await supabase
+    .from("events")
+    .select("status, card_image_path")
+    .eq("id", eventId)
+    .maybeSingle();
+
+  if (!event) {
+    return { error: "Event not found." };
+  }
+  if (event.status !== "closed") {
+    return { error: "Only closed events can be deleted." };
+  }
+
+  if (event.card_image_path) {
+    await supabase.storage.from(EVENT_CARDS_BUCKET).remove([event.card_image_path]);
+  }
+
+  const { error } = await supabase.from("events").delete().eq("id", eventId);
+  if (error) {
+    return { error: error.message };
+  }
+
+  redirect("/admin");
 }

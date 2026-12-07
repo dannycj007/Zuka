@@ -184,7 +184,7 @@ Every account is one of three roles, set in `profiles.role`:
 
 | Role | Home page | Can do |
 |---|---|---|
-| `admin` | `/admin` | Create every event, invite users, assign customers/scanners to events. Also has full access to `/dashboard`'s guest list, CSV import, and delivery status pages for any event, to help a customer set things up. |
+| `admin` | `/admin` | Create every event, invite users, assign customers/scanners to events, and permanently delete a **closed** event (decision 5.32 — type the event name to confirm; cascades to every guest, RSVP, check-in, and delivery record, plus its uploaded card image). Also has full access to `/dashboard`'s guest list, CSV import, and delivery status pages for any event, to help a customer set things up. |
 | `customer` | `/dashboard` | Manage their own assigned event(s): guest list, CSV import, invite sending, delivery status, edit event details. Cannot create or delete events. |
 | `scanner` | `/scan` | Scan check-ins at their assigned event(s) only. No access to guest phone numbers/notes or anything else — least privilege by design (see the RLS note below). |
 

@@ -2,8 +2,10 @@ import { createClient } from "@/lib/supabase/server";
 import { requireEvent } from "@/lib/require-event";
 import { formatTanzaniaDateTime } from "@/lib/tanzania-time";
 import { assignUserToEvent, removeEventAssignment } from "@/app/admin/users/actions";
+import { deleteEvent } from "../actions";
 import { AssignUserForm } from "./assign-user-form";
 import { RemoveAssignmentButton } from "./remove-assignment-button";
+import { DeleteEventButton } from "./delete-event-button";
 import { PageHeader } from "@/components/ui/page-header";
 import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -60,6 +62,9 @@ export default async function AdminEventDetailPage({
             <LinkButton href={`/admin/events/${eventId}/edit`} variant="secondary" size="sm">
               Edit
             </LinkButton>
+            {event.status === "closed" && (
+              <DeleteEventButton eventName={event.name} action={deleteEvent.bind(null, eventId)} />
+            )}
           </>
         }
       />
