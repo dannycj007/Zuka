@@ -12,6 +12,7 @@ const LINKS = [
   { href: "#pricing", label: "Pricing" },
   { href: "/inquire", label: "Sign up" },
   { href: "/login", label: "Sign in" },
+  { href: "/privacy", label: "Privacy" },
 ];
 
 export function Footer() {
